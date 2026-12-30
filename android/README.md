@@ -4,6 +4,8 @@
 
 <p align="center"><img src="../docs/images/android-servers.png" width="300" alt="Android 2.1 首次启动选择服务器"></p>
 
+[从幕间官网下载最新版 Android APK](https://ppt.benchuat.cn:9696/app)。此文档描述本版源码。官网与 App 内「我的 → 检查更新」共用同一份版本清单。
+
 ## 连接你的站点
 
 首次启动选择官方站，或进入自建服务器区域。也可先用内置三页示例离线练习。原先使用官方版的用户更新后会保留原站会话。

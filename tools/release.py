@@ -1,13 +1,12 @@
 """Build the reviewed release set locally from a clean tree. No uploader and no networking."""
 import argparse
 from hashlib import sha256
-import json
 from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile, ZipInfo
+from zipfile import ZipFile
 
 from bridge.distribution import ROOT, NOTICES, pack
 from siteinfo import VERSION
@@ -98,36 +97,6 @@ def valid_zip(path):
         return set(names)
 
 
-def add_android(folder,dest):
-    # This step checks consistency only. android/publish.py must verify the signature first.
-    release=folder/"mujian-android.json"
-    meta=json.loads(release.read_text(encoding="utf-8"))
-    manifest=(ROOT/"android/AndroidManifest.xml").read_text()
-    version=re.search(r'android:versionName="([0-9.]+)"',manifest)[1]
-    code=int(re.search(r'android:versionCode="([0-9]+)"',manifest)[1])
-    apk=folder/f"mujian-{version}.apk"
-    if release.is_symlink() or apk.is_symlink() or apk.stat().st_size>32*1024**2:
-        raise ValueError("Invalid Android staging directory")
-    expected=dict(code=code, version=version, min_sdk=26, size=apk.stat().st_size, sha256=digest(apk),
-                  notes=(ROOT/"android/whats-new.txt").read_text(encoding="utf-8").strip())
-    if meta!=expected:
-        raise ValueError("Android distribution metadata does not match this source tree")
-    with ZipFile(apk) as package:
-        for name in NOTICES:
-            if package.read("assets/"+name)!=(ROOT/name).read_bytes():
-                raise ValueError(f"Stale APK asset {name}")
-    shutil.copyfile(apk,dest/f"Mujian-{version}.apk")
-    from zipfile import ZIP_DEFLATED
-    with ZipFile(dest/f"mujian-android-{version}.zip","w",compression=ZIP_DEFLATED) as files:
-        def write(name, value):
-            info=ZipInfo(name, (2026,1,1,0,0,0))
-            info.external_attr=0o100644 << 16
-            files.writestr(info,value,compress_type=ZIP_DEFLATED,compresslevel=6)
-        for path in (apk,release,ROOT/"packages/README.md",*(ROOT/n for n in NOTICES)):
-            write(path.name,path.read_bytes())
-        write("SHA256SUMS",f"{meta['sha256']}  {apk.name}\n{digest(release)}  {release.name}\n")
-
-
 def add_windows(template,dest):
     # Accept runtime-only archives. A personal offline ZIP always contains deck data.
     names=valid_zip(template)
@@ -147,7 +116,6 @@ def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--check",action="store_true",help="Check source inputs without creating archives")
     cli.add_argument("--out",type=Path,default=ROOT/"dist")
-    cli.add_argument("--android",type=Path,help="Directory already verified with android/publish.py")
     cli.add_argument("--windows",type=Path,help="Newly built empty Windows runtime ZIP")
     opt=cli.parse_args()
     entries=sources()
@@ -162,12 +130,10 @@ def main():
         target=Path(base)
         bundle.build(target)
         pack(target/f"mujian-source-{VERSION}.zip","mujian",entries)
-        if opt.android:
-            add_android(opt.android,target)
         if opt.windows:
             add_windows(opt.windows,target)
         shutil.copyfile(ROOT/"docs/release-notes.md",target/"RELEASE_NOTES.md")
-        for item in [*target.glob("*.zip"),*target.glob("*.apk")]:
+        for item in target.glob("*.zip"):
             valid_zip(item)
         sums="".join(f"{digest(f)}  {f.name}\n" for f in sorted(target.iterdir()) if f.name!="SHA256SUMS")
         (target/"SHA256SUMS").write_text(sums,encoding="utf-8")

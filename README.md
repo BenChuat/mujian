@@ -4,7 +4,7 @@
 </picture>
 
 <p align="center">
-  <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>免登录试讲</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk"><strong>安卓下载</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="standalone/README.md"><strong>NAS&nbsp;部署</strong></a>
+  <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>免登录试讲</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://ppt.benchuat.cn:9696/app"><strong>安卓下载</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="standalone/README.md"><strong>NAS&nbsp;部署</strong></a>
   <br>
   <a href="https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1">全部下载</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="sdk/README.md">接入&nbsp;SDK</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README.en.md">English</a>
 </p>
@@ -77,18 +77,19 @@ sh standalone/setup.sh
 - **分享作品**　作者决定是否公开讲稿。[公共作品](https://ppt.benchuat.cn:9696/gallery)允许游客直接放映、连接手机。下载公开版本需要登录，公共放映不保存个人记录。
 - **接入已有网站**　用 [SDK](sdk/README.md) 给组会、教学或汇报平台加上「开始演示」。支持原始文件或逐页图片与讲稿。应用空间独立，绑定后才可按权限保存到个人库。[查看组会接入示例](docs/paper-integration.md)
 
-## 下载 Beta 1
+## 下载与版本
 
-服务端 **1.0.0-beta.1** · Android **2.1.0** · SDK **v1**　[版本说明](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1) · [SHA-256 校验清单](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS)
+服务端 **1.0.0-beta.1** · SDK **v1**　[版本说明](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1) · [SHA-256 校验清单](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS)
 
 | 使用场景 | 下载 | 说明 |
 | --- | --- | --- |
-| 手机直接安装 | [Android APK](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk) | Android 8.0 及以上，支持自建站 |
+| 手机直接安装 | [最新版 Android APK](https://ppt.benchuat.cn:9696/app) | 官网下载，支持 Android 8.0 及以上 |
 | NAS 或 Linux 部署 | [自托管 ZIP](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) | 服务源码、Docker Compose 和安装向导 |
 | 开发和修改 | [完整源码](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-source-1.0.0-beta.1.zip) | Web、转换、移动端、离线端、SDK、文档和测试 |
 | 其他平台接入 | [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-sdk-v1.zip) | Python、浏览器助手、OpenAPI 与可运行示例 |
-| 站点提供手机端下载 | [Android 分发包](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-android-2.1.0.zip) | 含正式 APK 和版本清单 |
 | 站点提供离线导出 | [Windows x64 模板](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/windows-x64.zip) | 供服务器生成个人离线包，模板本身不含文稿 |
+
+Android 客户端单独更新，最新版以幕间官网为准。已安装的用户可在 App 内点「我的 → 检查更新」。GitHub 校验清单只适用于对应版本的发行附件。
 
 ## 参与开发
 

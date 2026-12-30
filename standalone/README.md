@@ -106,7 +106,7 @@ docker compose restart web queue
 | MUJIAN_CHANGES | 修改者、版本和改动摘要，显示在关于页 |
 | PPT_WINDOWS_PACKAGES | 0，安装匹配的 Windows 模板后再启用 |
 
-自建站的精简源码包不含 APK 和 Windows 二进制。需要在自己的下载页分发时，按 `packages/README.md` 安装匹配的文件。外部网站接入示例见 `sdk/README.md`。可选离线 IP 地区库见 `geoip/README.md`。
+自托管包不含 APK 和 Windows 二进制。手机从[幕间官网下载最新版 APK](https://ppt.benchuat.cn:9696/app)后即可连接自建站。站点需要提供 Windows 离线导出或内网分发时，按 `packages/README.md` 配置。外部网站接入示例见 `sdk/README.md`。可选离线 IP 地区库见 `geoip/README.md`。
 
 ## 备份与迁移
 

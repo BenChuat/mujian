@@ -4,7 +4,7 @@
 </picture>
 
 <p align="center">
-  <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>Demo</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk"><strong>Android&nbsp;APK</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="standalone/README.md"><strong>Self-host</strong></a>
+  <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>Demo</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://ppt.benchuat.cn:9696/app"><strong>Android&nbsp;APK</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="standalone/README.md"><strong>Self-host</strong></a>
   <br>
   <a href="https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1">All&nbsp;downloads</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="sdk/README.md">SDK</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README.md">简体中文</a>
 </p>
@@ -52,18 +52,19 @@ sh standalone/setup.sh
 - **Run a shared library.** Set user quotas, manage deck versions, review public submissions and check login activity. Authors decide whether to share speaker notes. Guests can present [public decks](https://ppt.benchuat.cn:9696/gallery) with a phone. Downloading the public copy requires sign-in. Public presentations create no personal history.
 - **Integrate your platform.** The [SDK](sdk/README.md) accepts original files or slide images with notes. Each app has its own space. Linking an account and copying a deck to a personal library are separate actions. See the [meeting platform example](docs/paper-integration.md).
 
-## Beta 1 downloads
+## Downloads
 
-Server **1.0.0-beta.1** · Android **2.1.0** · SDK **v1**　[Release notes](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1) · [SHA-256 checksums](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS)
+Server **1.0.0-beta.1** · SDK **v1**　[Release notes](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1) · [SHA-256 checksums](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS)
 
-| Asset | Use |
+| Download | Use |
 | --- | --- |
-| [Android APK](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk) | Install on Android 8.0 or later |
+| [Latest Android APK](https://ppt.benchuat.cn:9696/app) | Get the app from the official site. Requires Android 8.0 or later |
 | [Self-host bundle](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) | Deploy on a Linux host or NAS using Docker Compose |
 | [Full source](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-source-1.0.0-beta.1.zip) | Web, conversion, mobile, offline host, SDK, tests and documentation |
 | [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-sdk-v1.zip) | Python client, browser helper, OpenAPI and working example |
-| [Android distribution](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-android-2.1.0.zip) | Serve the APK and update metadata from your own instance |
 | [Windows x64 template](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/windows-x64.zip) | Server-side template for building offline packages. Contains no deck |
+
+Android updates ship independently on the official site. In the app, open **我的 → 检查更新** to check for updates. GitHub checksums cover only the attachments for that release.
 
 ## Contribute
 

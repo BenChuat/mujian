@@ -34,11 +34,8 @@ class DistributionTests(unittest.TestCase):
                                 f"Missing source link in {name}: {target}")
 
     def test_readme_downloads_match_the_release(self):
-        manifest = (ROOT / "android/AndroidManifest.xml").read_text(encoding="utf-8")
-        android = re.search(r'android:versionName="([^"]+)"', manifest)[1]
         version = release.VERSION
         expected = {
-            f"Mujian-{android}.apk", f"mujian-android-{android}.zip",
             f"mujian-source-{version}.zip", f"mujian-selfhost-{version}.zip",
             "mujian-sdk-v1.zip", "windows-x64.zip", "SHA256SUMS",
         }
@@ -47,6 +44,17 @@ class DistributionTests(unittest.TestCase):
                 text = (ROOT / name).read_text(encoding="utf-8")
                 links = re.findall(r'/releases/download/([^/]+)/([^"\s)]+)', text)
                 self.assertEqual(set(links), {("v" + version, f) for f in expected})
+
+    def test_android_install_links_always_open_the_official_download_page(self):
+        page = "https://ppt.benchuat.cn:9696/app"
+        for name in ("README.md", "README.en.md", "docs/release-notes.md",
+                     "android/README.md", "standalone/README.md", "packages/README.md"):
+            with self.subTest(name=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertIn(f"]({page})", text)
+                if name in ("README.md", "README.en.md"):
+                    self.assertIn(f'href="{page}"', text)
+                self.assertNotRegex(text, r'(?i)https?://[^\s)"]+(?:\.apk|/android\b|/mujian-android-[\d.]+\.zip)')
 
     def test_practice_images_can_be_generated_without_local_presentations(self):
         png = runpy.run_path(str(ROOT / "tests/diagnostics/practice_fixture.py"))["png"]

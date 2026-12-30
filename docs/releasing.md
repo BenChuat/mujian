@@ -21,20 +21,24 @@ python3 -B -m tools.release --out dist/base
 
 基础集包括源码、自托管 ZIP、SDK、发行说明与校验清单。仅需部署包和 SDK 时可另行运行 `python3 -B -m standalone.bundle dist/service`。自托管包不含移动端构建环境或测试套件。需开发或重建全部组件时使用完整源码。校验值用于检查传输是否完整，不能替代可信发布者与签名验证。
 
-## 可选的官方安装包
+## 官网 Android 更新
 
-- [Android 构建](../android/README.md)需使用独立签名目录。测试包不能作为官方附件。维护者通过 `android/publish.py` 先验证正式包签名、版本、原生界面和资源，再生成独立的本地分发目录。下例假设该目录为 `android/out/distribution`。
-- [Windows 构建](../windows/README.md)使用 `sh windows/build.sh`，默认生成 `packages/windows-x64.zip`。仅使用从该提交构建的空模板。**用户从个人库生成的 ZIP 包含文稿及讲稿，严禁公开。**
-- 签名环境须与不受信任的构建或外部贡献隔离。禁止向代码仓库或附件复制私钥、签名口令和服务器凭据。修改许可、署名、依赖或源代码后，重新生成对应附件并复核。
+[Android 构建](../android/README.md)使用独立签名目录。官方 Android 只在[幕间下载页](https://ppt.benchuat.cn:9696/app)和应用内更新。GitHub 保留对应源码，发行附件不再包含 APK 或 Android 分发 ZIP。中英文首页、发行说明里的手机安装链接始终指向官网下载页。
+
+1. 核对新版的包名、正式证书、递增版本码、最低支持系统和更新说明。测试从上一版覆盖安装以及全新安装。
+2. 在隔离的发布环境用 `android/publish.py` 核验签名和资源。保留上一版安装包和清单。发布时先写入带版本号的 APK，再原子切换同目录的 `mujian-android.json`。
+3. 未登录访问 `/app` 与 `/api/android/update`，确认版本一致。分别下载网页安装包和带版本码的更新包，核对 SHA-256、大小及正式签名。官网同时提供对应源码地址，确保用户能找到构建所用的提交。
+
+## 可选的 Windows 离线模板
+
+[Windows 构建](../windows/README.md)使用 `sh windows/build.sh`，默认生成 `packages/windows-x64.zip`。仅使用从该提交构建的空模板。**用户从个人库生成的 ZIP 包含文稿及讲稿，严禁公开。**
 
 ```sh
-python3 -B -m tools.release --out dist/complete \
-  --android android/out/distribution \
-  --windows packages/windows-x64.zip
+python3 -B -m tools.release --out dist/complete --windows packages/windows-x64.zip
 (cd dist/complete && sha256sum -c SHA256SUMS)
 ```
 
-可独立省略任一组件参数。使用不存在或空的输出目录。该步骤会检查源文件、二进制的必要结构和随附声明。Android 分发 ZIP 包含自建站所需的 APK 及版本清单。单独的 APK 供手机直接安装。详见[自建站下载目录](../packages/README.md)。
+选择不存在或为空的输出目录。脚本检查模板内容和随附声明。详见[自建站下载目录](../packages/README.md)。
 
 ## 发布前验收
 
