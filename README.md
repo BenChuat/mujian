@@ -4,18 +4,16 @@
 </picture>
 
 <p align="center">
-  <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>免登录试讲</strong></a>　·　
-  <a href="https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk"><strong>下载 Android</strong></a>　·　
-  <a href="standalone/README.md"><strong>NAS 部署</strong></a>　·　
-  <a href="https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1">全部下载</a>　·　
-  <a href="README.en.md">English</a>
+  <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>免登录试讲</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk"><strong>安卓下载</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="standalone/README.md"><strong>NAS&nbsp;部署</strong></a>
+  <br>
+  <a href="https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1">全部下载</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="sdk/README.md">接入&nbsp;SDK</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README.en.md">English</a>
 </p>
 
 **幕间（Mujian）** 把手机变成 PPT 翻页器和提词器。电脑浏览器放映 PPTX、PPT 或 PDF，手机查看讲稿、预览下一页、圈画重点。两端都可以用浏览器，也可以在 Android 上使用原生客户端。
 
 第一次来？打开[使用指南](https://ppt.benchuat.cn:9696/guide#practice-guide)，点 **「用示例练习」**。只用一台设备，就能拿《森林的语言》试讲三页，无需注册或上传文件。
 
-## 在讲台上，只让观众看到幻灯片
+## 两块屏幕，同步演示
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/remote-still.webp">
@@ -30,7 +28,7 @@
 
 **现场没有公网。** 提前从个人文件库导出[带文稿的 Windows 离线包](windows/README.md)。现场解压启动，手机和电脑连到可互通的局域网或热点，再扫码控制。
 
-## 上台前，找出最容易超时的那一页
+## 哪一页讲得太久？
 
 ![练习模式在同一个窗口显示幻灯片、讲稿、缩略图和计时器](docs/practice/practice-desktop.png)
 

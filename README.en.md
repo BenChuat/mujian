@@ -4,18 +4,16 @@
 </picture>
 
 <p align="center">
-  <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>Try the demo</strong></a>　·　
-  <a href="https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk"><strong>Android APK</strong></a>　·　
-  <a href="standalone/README.md"><strong>Self-host</strong></a>　·　
-  <a href="https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1">All downloads</a>　·　
-  <a href="README.md">简体中文</a>
+  <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>Demo</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk"><strong>Android&nbsp;APK</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="standalone/README.md"><strong>Self-host</strong></a>
+  <br>
+  <a href="https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1">All&nbsp;downloads</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="sdk/README.md">SDK</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README.md">简体中文</a>
 </p>
 
 **Mujian (幕间)** turns your phone into a slide remote and a teleprompter. Present PPTX, PPT or PDF files in a browser while you read speaker notes, preview the next slide and draw on the screen. Use two browsers or the native Android app.
 
 [Try a three-slide rehearsal](https://ppt.benchuat.cn:9696/guide#practice-guide) with no account or upload. Select **用示例练习** on the Chinese-language demo site.
 
-## Keep your notes on your phone
+## Keep your notes private
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/remote-still.webp">
