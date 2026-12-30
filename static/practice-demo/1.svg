@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <title>森林的语言 · 听见四季</title>
+  <path fill="#104137" d="M0 0h1280v720H0z"/>
+  <circle cx="1010" cy="264" r="178" fill="#e2f6a8"/>
+  <path d="M512 720 836 147 998 463 1100 316 1280 537V720Z" fill="#90b98b"/>
+  <path d="M675 720 836 147 1002 466 979 720Z" fill="#578d76"/>
+  <path d="m750 720 327-454 133 241 70-75v288Z" fill="#2e6a58"/>
+  <path d="M664 720Q842 593 978 572T1280 407V720Z" fill="#1c5348"/>
+  <g stroke="#104137" stroke-linecap="round" stroke-width="9" fill="#104137">
+    <path d="M1150 651v-56m0-227-73 225h146Z"/>
+    <path d="M1032 663v-35m0-154-48 152h96Z"/>
+    <path d="M942 664v-21m0-98-32 96h64Z"/>
+  </g>
+  <g fill="#e2f6a8" font-family="system-ui, sans-serif">
+    <text x="89" y="112" font-size="24" letter-spacing="6">自然手记　/　FIELD NOTES</text>
+    <text x="80" y="357" font-size="100" font-weight="700">森林的语言</text>
+    <text x="90" y="446" font-size="37" fill="#e9f1dc">闭上眼睛，听一听风。</text>
+    <text x="89" y="636" font-size="25" letter-spacing="4">01 / 03</text>
+  </g>
+</svg>

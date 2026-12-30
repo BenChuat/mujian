@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ mail.title }} · 幕间</title>
+  <style>
+    @media only screen and (max-width:480px) {
+      .outer-cell { padding:16px 10px !important; }
+      .mail-cell { padding-left:20px !important; padding-right:20px !important; }
+      .mail-title { font-size:27px !important; line-height:36px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f5fa;color:#18243b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',Arial,sans-serif;-webkit-text-size-adjust:100%;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f4f5fa" style="width:100%;">
+    <tr>
+      <td class="outer-cell" align="center" valign="top" style="padding:36px 14px;">
+        <!--[if mso]><table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:560px;table-layout:fixed;border:1px solid #dce0eb;border-radius:16px;background-color:#ffffff;">
+          <tr>
+            <td class="mail-cell" style="padding:22px 32px 20px;border-bottom:1px solid #e7e9f1;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td width="32" height="30" align="center" valign="middle" bgcolor="#5154bf" style="width:32px;height:30px;background-color:#5154bf;border-radius:7px;">
+                    <table role="presentation" width="17" cellspacing="0" cellpadding="0" border="0"><tr>
+                      <td width="17" height="11" style="width:17px;height:11px;line-height:11px;font-size:1px;border:2px solid #ffffff;border-radius:3px;">&nbsp;</td>
+                    </tr></table>
+                  </td>
+                  <td style="padding-left:10px;font-size:19px;font-weight:700;line-height:26px;color:#18243b;">幕间</td>
+                  <td style="padding-left:12px;font-size:13px;line-height:20px;color:#59657a;">PPT 放映平台</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="mail-cell" align="left" style="padding:30px 32px 26px;">
+              <h1 class="mail-title" style="margin:0 0 12px;font-weight:700;font-size:30px;line-height:40px;color:#18243b;">{{ mail.title }}</h1>
+              <p style="margin:0 0 22px;font-size:16px;line-height:26px;color:#38465e;">{{ mail.description }}</p>
+              {% if code %}
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f0f0fb" style="width:100%;background-color:#f0f0fb;border:1px solid #dcdcf5;border-radius:10px;">
+                <tr><td dir="ltr" align="center" style="padding:15px 6px 15px 12px;font-family:'Courier New',monospace;font-weight:700;font-size:34px;line-height:44px;letter-spacing:6px;color:#383b92;"><span style="white-space:nowrap;-webkit-user-select:all;user-select:all;">{{ code }}</span></td></tr>
+              </table>
+              {% else %}
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>
+                <td align="center" bgcolor="#5154bf" style="background-color:#5154bf;border-radius:8px;mso-padding-alt:12px 24px;">
+                  <a href="{{ url }}" style="display:inline-block;padding:12px 24px;font-size:16px;font-weight:600;line-height:22px;color:#ffffff;text-decoration:none;mso-padding-alt:0;">{{ mail.action }}</a>
+                </td>
+              </tr></table>
+              {% endif %}
+              <p style="margin:14px 0 0;font-size:14px;line-height:22px;color:#59657a;">{{ validity }}</p>
+              {% if url %}
+              <p style="margin:24px 0 5px;font-size:14px;line-height:22px;color:#59657a;">如果按钮无法打开，请复制以下链接到浏览器。</p>
+              <p style="margin:0;word-break:break-all;overflow-wrap:anywhere;font-size:13px;line-height:21px;"><a href="{{ url }}" style="color:#4447a6;text-decoration:underline;word-break:break-all;">{{ url }}</a></p>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td class="mail-cell" align="left" style="padding:16px 32px 18px;border-top:1px solid #e7e9f1;font-size:13px;line-height:21px;color:#59657a;">{{ notice }}</td>
+          </tr>
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

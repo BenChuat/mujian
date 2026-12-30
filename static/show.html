@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#172820" />
+    <title>放映室</title>
+    <script>
+      // Begin only on an actual pairing page. No PIN submission or room access
+      // happens here. Older browsers simply start when the player is ready.
+      (() => {
+        const key = location.pathname.match(/^\/join\/([a-zA-Z0-9_-]{8,100})$/)?.[1];
+        if (!key || document.hidden || document.prerendering || !window.AbortSignal?.timeout) return;
+        const request = fetch('/api/join/' + key + '/begin?warm=1', {
+          method: 'POST', mode: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(12000),
+        });
+        request.catch(() => {}); // The player owns error handling and one bounded retry.
+        window.pptPairStart = request;
+      })();
+    </script>
+    <link rel="stylesheet" href="/static/player.css" />
+    <link rel="modulepreload" href="/static/player-storage.js" />
+    <link rel="modulepreload" href="/static/rehearsal.js" />
+    <link rel="modulepreload" href="/static/player-ink.js" />
+    <link rel="modulepreload" href="/static/player-laser.js" />
+    <link rel="modulepreload" href="/static/player-latency.js" />
+    <script type="module" src="/static/player.js"></script>
+  </head>
+  <body>
+    <svg class="iconShelf" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8m-4-3.5V21"/></symbol>
+      <symbol id="i-pair" viewBox="0 0 24 24"><path d="M13 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2M7 21h5m-2-4v4"/><rect x="15" y="9" width="7" height="13" rx="1.6"/><path d="M18 19.5h1"/></symbol>
+      <symbol id="i-script" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V7a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-13 4l-4-6a1.6 1.6 0 0 1 2.5-1.9l2.5 2.5Z"/></symbol>
+      <symbol id="i-laser" viewBox="0 0 24 24"><path d="m3 18 9.5-9.5 3 3L6 21Zm12-12 2-3m1 5 3-1m-2 4 3 .6"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="m3 21 4.7-1 12-12a2.6 2.6 0 0 0-3.7-3.7l-12 12L3 21Zm11-15 4 4"/></symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m3.8 12.4 8.6-8.6a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11 21H9l-5.2-5.8a2 2 0 0 1 0-2.8ZM7 9l8 8m-4 4h10"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+      <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    </svg>
+    <div id="loading" class="card center">
+      <h1>正在打开放映</h1>
+      <p id="loadMessage" role="status">正在读取文稿…</p>
+      <a href="/library" hidden id="loadBack">返回文件库</a>
+    </div>
+    <main id="joinView" class="card center" hidden>
+      <div class="pairVisual" aria-hidden="true"><div class="pairMonitor"><i></i></div><div class="pairHandset"><i></i></div></div>
+      <h1>连接放映电脑</h1>
+      <p id="pairHint">在播放电脑上查看六位配对码，输入后即可用此设备看稿和控制放映。</p>
+      <form id="pairForm" method="post">
+        <label for="pairInput">配对码</label>
+        <input
+          id="pairInput"
+          aria-describedby="pairHint pairFeedback"
+          autocomplete="one-time-code"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          required
+          placeholder="000000"
+        />
+        <button class="primary" type="submit" disabled>连接放映</button>
+      </form>
+      <p id="pairFeedback" role="status"></p>
+    </main>
+    <script>
+      if (window.pptPairStart) {
+        document.getElementById('loading').hidden = true;
+        document.getElementById('joinView').hidden = false;
+        document.getElementById('pairFeedback').textContent = '可先输入配对码，正在加载遥控器…';
+        setTimeout(() => {
+          if (!window.pptPairStart) return;
+          const retry = document.createElement('a');
+          retry.href = location.pathname;
+          retry.textContent = '加载较慢，点此重新打开';
+          document.getElementById('pairFeedback').replaceChildren(retry);
+        }, 12000);
+      }
+    </script>
+    <main id="app" hidden>
+      <header class="chrome">
+        <div class="brand">
+          <span class="brandIcon" aria-hidden="true"></span>
+          <div><small id="modeLabel">放映</small><strong id="title"></strong></div>
+        </div>
+        <div class="headerTools">
+          <div class="connectionInfo">
+            <span class="status" id="status" role="status">连接中</span>
+            <button id="linkLatency" type="button" data-action="report" aria-haspopup="dialog" aria-label="等待连接" hidden>
+              <span class="signalBars" aria-hidden="true"><i></i><i></i><i></i></span>
+              <small data-latency-host hidden></small><b data-latency-value>—</b><small data-latency-unit>ms</small>
+            </button>
+          </div>
+          <button data-action="invite" class="owner quickPair"><svg class="icon" aria-hidden="true"><use href="#i-pair"/></svg>连接设备</button>
+          <button data-action="full" class="fullToggle" aria-label="进入全屏" title="进入全屏 (F)"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>全屏</span></button>
+          <button data-action="end" class="owner endShow" aria-label="结束放映" title="结束放映"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" stroke="none"/></svg><span>结束<span class="endDetail">放映</span></span></button>
+          <details id="options">
+            <summary aria-label="更多放映操作" title="更多放映操作">
+              <span aria-hidden="true">•••</span>
+            </summary>
+            <div class="optionsList">
+              <button data-action="present" class="owner presenterLink">演讲者窗口</button>
+              <button data-action="invite" class="owner compactPair">连接设备</button>
+              <button data-action="timing">逐页计时</button>
+              <button data-action="report" class="mobileReport">网络实测</button>
+              <button data-action="offline" class="owner">准备离线放映</button>
+              <button data-action="keys">键盘快捷键</button>
+            </div>
+          </details>
+        </div>
+      </header>
+      <div id="modeTabs" role="group" aria-label="遥控器视图">
+        <button data-action="read" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-script"/></svg>演讲稿</button>
+        <button data-action="mirror" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg>同步画面</button>
+      </div>
+      <div id="bodyLayout">
+        <section id="visualPanel" aria-label="同步放映画面">
+          <div id="stageWrap">
+            <div id="slideBox">
+              <div id="viewPlane">
+                <img id="slideImage" draggable="false" alt="" />
+                <div id="engineStage"></div>
+                <canvas id="inkCanvas" width="1" height="1" aria-hidden="true"></canvas>
+                <canvas id="previewInk" width="1" height="1" aria-hidden="true"></canvas>
+              </div>
+              <canvas id="laserTrail" width="1" height="1" aria-hidden="true"></canvas>
+              <div id="gestureSurface" aria-label="幻灯片交互区域"></div>
+            </div>
+          </div>
+          <div id="mediaNotice" hidden>
+            <span id="mediaText"></span><button data-action="activate">关闭提示</button>
+          </div>
+        </section>
+        <aside id="speakerPanel" aria-label="演讲稿">
+          <div class="speakerTop">
+            <div>
+              <small id="notesPage"></small>
+              <h1><span class="notesHeading">演讲稿</span><span id="notesTitle"></span></h1>
+            </div>
+            <div class="fontTools" role="group" aria-label="讲稿字号">
+              <button data-action="smaller" aria-label="缩小讲稿字号">A−</button>
+              <button data-action="larger" aria-label="放大讲稿字号">A＋</button>
+            </div>
+          </div>
+          <div id="notes" role="region" aria-label="本页讲稿" tabindex="0"></div>
+          <button id="nextPreview" data-action="nextPage" title="直接放映下一页">
+            <img id="nextImage" alt="" /><span
+              ><small>下一页</small><strong id="nextTitle"></strong></span
+            ><svg aria-hidden="true" class="icon nextArrow"><use href="#i-next"/></svg>
+          </button>
+          <div class="timer">
+            <button data-action="timing" class="timerReadout" title="查看逐页计时">
+              <span>本页 <strong id="pageClock">00:00</strong></span>
+              <span>累计 <strong id="clock">00:00</strong></span>
+            </button>
+            <button data-action="timer" id="timerToggle">开始</button>
+          </div>
+        </aside>
+      </div>
+      <footer class="chrome">
+        <div id="tools" role="toolbar" aria-label="画面工具">
+          <div class="toolGroup" role="group" aria-label="指示和批注">
+            <button data-tool="hand" aria-pressed="true" title="移动视野 (H)"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg><span>移动</span></button>
+            <button data-tool="laser" aria-pressed="false" title="按住鼠标左键或用手指拖动，轨迹会自动消退 (L)"><svg class="icon" aria-hidden="true"><use href="#i-laser"/></svg><span>激光笔</span></button>
+            <button data-tool="pen" aria-pressed="false" title="画笔 (D)"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg><span>画笔</span></button>
+            <button data-tool="eraser" aria-pressed="false" title="点按或拖动，擦除碰到的整笔批注 (E)"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg><span>橡皮</span></button>
+          </div>
+          <div class="toolGroup" id="inkTools" hidden>
+            <input type="color" id="inkColor" value="#ee504a" aria-label="画笔颜色" />
+            <button data-action="undo">撤销</button><button data-action="clear">清本页</button>
+          </div>
+          <div class="toolGroup zoomGroup" role="group" aria-label="缩放画面">
+            <button data-action="zoomOut" aria-label="缩小画面">−</button>
+            <button id="zoomLabel" data-action="resetZoom" title="恢复全页">100%</button>
+            <button data-action="zoomIn" aria-label="放大画面">＋</button>
+          </div>
+          <button data-action="media" id="mediaControl" hidden>影音</button>
+        </div>
+        <div class="nav" role="group" aria-label="放映进度">
+          <button data-action="prev" aria-label="上一步">
+            <svg class="icon backArrow" aria-hidden="true"><use href="#i-next"/></svg>上一步
+          </button>
+          <button id="pageButton" data-action="jump" title="选择放映页">
+            <span id="counter"></span><small id="stepLabel"></small>
+          </button>
+          <button data-action="next" aria-label="下一步" class="primary">
+            下一步<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+          </button>
+        </div>
+      </footer>
+    </main>
+    <template id="networkReport">
+      <section class="networkReport">
+        <div class="reportGraph">
+          <div class="reportTop"><span>双端往返 · 中位数</span><small data-field="phase"></small></div>
+          <div class="reportChart"><div><strong data-field="rtt">—</strong> ms</div><div data-field="bars" aria-hidden="true"></div></div>
+          <div class="reportTop"><span data-field="tail"></span><span data-field="slow"></span></div>
+        </div>
+        <div class="reportRows">
+          <div><div>配对就绪<small>提交配对码到可以遥控</small></div><b data-field="pair">—</b></div>
+          <div><div>翻页确认<small>手机发出指令到服务确认</small></div><b data-field="command">—</b></div>
+          <div><div>放映回执<small>电脑准备好画面后传回手机</small></div><b data-field="view">—</b></div>
+        </div>
+        <div class="reportNotes">
+          <p data-field="details"></p>
+          <p data-field="connection"></p>
+        </div>
+        <p role="status" class="reportTip" data-field="tip"></p>
+        <div class="reportActions">
+          <button type="button" data-field="copy">复制结果</button>
+          <button type="button" class="primary" data-field="start">测 10 次</button>
+        </div>
+        <textarea data-field="summary" readonly hidden aria-label="网络实测摘要"></textarea>
+      </section>
+    </template>
+    <dialog id="panel" aria-labelledby="dialogTitle">
+      <div class="modalHeading">
+        <h2 id="dialogTitle"></h2>
+        <button id="dismiss" aria-label="关闭">×</button>
+      </div>
+      <div id="dialogBody"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

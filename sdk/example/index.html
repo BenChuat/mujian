@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>幕间接入示例</title>
+<style>
+* { box-sizing:border-box } body { margin:0;min-height:100svh;display:grid;place-items:center;font:16px/1.65 system-ui;color:#133a31;background:#f6f6f0 }
+main{width:min(93vw,600px);padding:clamp(20px,5vw,42px);background:white;border:1px solid #d3dfd6;border-radius:22px}
+small{letter-spacing:.12em;color:#587364}h1{margin:.35em 0;font-size:clamp(1.6rem,5vw,2.2rem)}
+button,a{display:inline-block;padding:11px 16px;margin:6px 6px 0 0;font:inherit;border:1px solid #d1ded6;color:inherit;background:transparent;border-radius:11px;text-decoration:none;cursor:pointer}
+button:first-of-type {background:#174d40;color:white}button:disabled{opacity:.6}#note{color:#6b5039;min-height:1.65em}[hidden]{display:none}
+</style>
+<main>
+<small>幕间 · SDK v1</small>
+<h1>试试跨设备放映</h1>
+<p>用手机扫描放映页二维码，输入屏幕上的配对码即可翻页、看讲稿和批注。</p>
+<p id="identity"></p>
+<button id="start" disabled>开始演示</button>
+<button id="link" disabled>关联幕间</button>
+<a id="reports" hidden>我的记录 ↗</a>
+<p id="note" role="status"></p>
+</main>
+<script src="/mujian.js"></script>
+<script>
+const element=id=>document.getElementById(id);
+async function post(url,data={}){
+  const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});
+  const result=await response.json();
+  if(!response.ok) throw Error(result.detail||'请求失败');
+  return result;
+}
+const report=error=>element('note').textContent=error.message;
+async function load(){
+  const fragment=location.hash.slice(1);
+  if(fragment)history.replaceState(null,'',location.pathname);
+  if(location.pathname==='/mujian/callback'){
+    await post(location.pathname,Object.fromEntries(new URLSearchParams(fragment)));
+    return location.replace('/');
+  }
+  const {origin,subject,linked,username}=await post('/status');
+  if(location.pathname==='/mujian/review'){
+    if(!fragment)throw Error('请从个人记录重新发起回看。');
+    return Mujian.present({source:'/present',origin,target:'current',data:{ticket:fragment}});
+  }
+  element('identity').textContent='演示身份 '+subject+(linked?' · 已关联 '+username:' · 未关联，可直接放映');
+  element('reports').href=origin+'/connections';
+  element('reports').hidden=!linked;
+  element('link').textContent=linked?'解除关联':'关联幕间';
+  element('start').disabled=element('link').disabled=false;
+  element('start').onclick=async()=>{
+    element('start').disabled=true;
+    element('note').textContent='';
+    try{await Mujian.present({source:'/present',origin});}catch(e){report(e);}
+    finally{element('start').disabled=false;}
+  };
+  element('link').onclick=async()=>{
+    try{
+      if(linked){if(!confirm('保留个人资料并解除绑定？'))return;await post('/unlink');location.reload();}
+      else location.assign((await post('/bind')).url);
+    }catch(e){report(e);}
+  };
+}
+load().catch(report);
+</script>
+</html>

@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"esbuild engine-frame.js --bundle --format=iife --minify --target=es2020 --outfile=../static/vendor/ppt-viewer.js"},"dependencies":{"@web-ppt/core":"0.8.0","@web-ppt/viewer-core":"0.8.0","fflate":"0.8.2"},"devDependencies":{"esbuild":"0.25.12"},"overrides":{"fflate":"0.8.2"}}

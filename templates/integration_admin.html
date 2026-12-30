@@ -1,0 +1,61 @@
+{% macro fields(app) %}
+<div class="mj-fields">
+  <label>应用名称<input required name="name" maxlength="48" value="{{ app.name if app else '' }}" placeholder="例如 Paper"></label>
+  {% if not app %}<label>网站来源<input required type="url" name="origin" placeholder="https://example.com"></label>{% endif %}
+  <label>临时空间（MB）<input required type="number" name="quota_mb" min="1" max="1000000" value="{{ app.quota // 1000000 if app else 1000 }}"></label>
+  <label>同时放映场次<input required type="number" name="max_rooms" min="1" max="128" value="{{ app.max_rooms if app else 10 }}"></label>
+  <label>转码任务上限<input required type="number" name="max_jobs" min="0" max="8" value="{{ app.max_jobs if app else 1 }}"></label>
+</div>
+<div class="mj-buttons">
+  <label><input type="checkbox" name="notes" {% if not app or app.notes %}checked{% endif %}> 显示讲稿</label>
+  <label><input type="checkbox" name="saving" {% if not app or app.saving %}checked{% endif %}> 允许保存</label>
+  <button class="primary" type="submit">{{ '保存更改' if app else '创建并生成密钥' }}</button>
+</div>
+{% endmacro %}
+<section class="mj-wrap">
+  <div class="mj-heading"><div><h2>接入应用</h2><p>应用临时空间独立核算，缓存默认保留 24 小时。转码上限为 0 时仅接受已生成的页面。</p></div>
+    <div class="mj-buttons">
+      <a class="secondary" href="/api/admin/integrations/sdk.zip" download>下载开发包</a>
+      <button class="primary" data-mj-new>＋ 接入应用</button>
+    </div>
+  </div>
+  <form class="mj-panel" hidden data-mj-form="/api/admin/integrations">{{ fields(none) }}</form>
+  <dialog id="mj-key"><div class="mj-panel"><h2>保存应用密钥</h2><p>仅显示一次。请妥善保存在服务端，勿写入网页、仓库或日志。</p>
+    <label>应用编号<input readonly id="mj-id"></label>
+    <label>应用密钥<input readonly id="mj-secret"></label>
+    <div class="mj-buttons"><button class="secondary" data-mj-copy>复制密钥</button><button class="primary" data-mj-done>完成</button></div>
+  </div></dialog>
+  {% for app in apps %}
+  {% set endpoint='/api/admin/integrations/'+app.id+'/' %}
+  <article class="mj-panel">
+    <div class="mj-heading">
+      <div><strong class="mj-name">{{ app.name }}</strong> <span class="mj-tag{% if not app.enabled %} paused{% endif %}">{{ '已启用' if app.enabled else '已停用' }}</span>
+      <small>{{ app.origin }} · {{ app.id }}</small></div>
+      <div class="mj-buttons">
+        <button class="secondary" data-mj-post="{{ endpoint }}rotate" data-confirm="立即作废旧密钥？需要同步更新接入网站的配置。">轮换密钥</button>
+        <button class="{{ 'mj-danger' if app.enabled else 'secondary' }}" data-mj-post="{{ endpoint }}{{ 'disable' if app.enabled else 'enable' }}" data-confirm="{{ '停用后会立即中断此应用的放映。确认停用？' if app.enabled else '重新启用此应用？' }}">{{ '停用' if app.enabled else '启用' }}</button>
+      </div>
+    </div>
+    <div class="mj-metrics">
+      <div><small>临时空间 · 已用 / 限额</small><strong>{{ app.bytes|filesize }} / {{ app.quota|filesize }}</strong><progress max="{{ app.quota }}" value="{{ app.allocated }}" aria-label="含预留的应用空间"></progress></div>
+      <div><small>正在放映</small><strong>{{ app.active }} / {{ app.max_rooms }}</strong></div>
+      <div><small>已绑定</small><strong>{{ app.links }} 人</strong></div>
+      <div><small>24 小时放映</small><strong>{{ app.presentations }} 场</strong></div>
+      <div><small>调用 · 异常</small><strong>{{ app.calls }} · {{ app.errors }}</strong></div>
+    </div>
+    <details><summary>管理权限与配额</summary><p>回调地址为 {{ app.origin }}/mujian/callback，关闭讲稿或保存权限将中断当前放映。</p>
+      <form data-mj-form="{{ endpoint }}settings">{{ fields(app) }}</form>
+    </details>
+  </article>
+  {% else %}<p class="mj-empty">接入首个应用，使用统一接口发起放映。</p>{% endfor %}
+  <details class="mj-panel" id="bindings" {% if bindings>1 %}open{% endif %}><summary>账号绑定 · {{ link_count }}</summary>
+    {% for link in links %}<div class="mj-row"><div>{{ link.username }} · {{ link.name }}<small>{{ link.created|localtime }}</small></div>
+    <button class="secondary" data-mj-post="/api/admin/integrations/{{ link.id }}/unlink" data-uid="{{ link.user_id }}" data-confirm="解除此账号与应用的绑定？">解除绑定</button></div>
+    {% else %}<p>暂无绑定。</p>{% endfor %}
+    {% if link_pages>1 %}<nav class="mj-buttons">{% if bindings>1 %}<a href="?section=integrations&amp;users_page={{ bindings-1 }}#bindings">上一页</a>{% endif %} {{ bindings }} / {{ link_pages }} {% if bindings<link_pages %}<a href="?section=integrations&amp;users_page={{ bindings+1 }}#bindings">下一页</a>{% endif %}</nav>{% endif %}
+  </details>
+  <details class="mj-panel" id="calls" {% if current>1 %}open{% endif %}><summary>调用与操作日志</summary>
+    {% for row in logs %}<div class="mj-row"><div>{{ row.name }} · {{ row.action }}<small>{{ row.created|localtime }}</small></div><span class="mj-tag{% if row.status>=400 %} paused{% endif %}">{{ row.status }}</span></div>{% else %}<p>暂无调用。</p>{% endfor %}
+    {% if pages>1 %}<nav class="mj-buttons">{% if current>1 %}<a href="?section=integrations&audit_page={{ current-1 }}#calls">上一页</a>{% endif %} {{ current }} / {{ pages }} {% if current<pages %}<a href="?section=integrations&audit_page={{ current+1 }}#calls">下一页</a>{% endif %}</nav>{% endif %}
+  </details>
+</section>

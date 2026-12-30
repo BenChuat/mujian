@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN" data-role="{{ role }}"{% if package %} data-android-code="{{ package.code }}" data-android-version="{{ package.version }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f6f7f1">
+  <title>{{ "幕间 · 手机控制器" if role=="host" else "幕间 · 接收放映" }}</title>
+  <link rel="icon" href="{{ static_url('studio-icon.png') }}">
+  <link rel="stylesheet" href="{{ static_url('cast-shell.css') }}">
+  <link rel="stylesheet" href="{{ static_url('cast.css') }}">
+  {% for module in ['cast-base', 'cast-room', 'cast-board', 'player-ink', 'player-laser'] + (['cast-present', 'rehearsal'] if role=='host' else []) %}
+  <link rel="modulepreload" href="/static/{{ module }}.js">
+  {% endfor %}
+  <script type="module" src="{{ static_url('cast-'+role+'.js') }}"></script>
+</head>
+<body>
+  <main id="app"><div class="boot"><span></span>正在打开幕间…</div></main>
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+  {% if role=='host' %}{% include 'practice.html' %}{% endif %}
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript>请在浏览器中启用 JavaScript 后刷新。</noscript>
+</body>
+</html>

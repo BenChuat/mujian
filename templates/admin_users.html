@@ -1,0 +1,138 @@
+{% macro icon(name, size=18) -%}
+<svg aria-hidden="true" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  {% if name=='all' %}<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.3a4 4 0 0 1 0 7.4M18 14.5a5 5 0 0 1 4 4.5v2"/>
+  {% elif name=='custom' %}<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 19 4-4 3 3 6-7 4 4"/>
+  {% elif name=='pending' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+  {% elif name=='disabled' %}<circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/>
+  {% elif name=='list' %}<path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/>
+  {% elif name=='avatars' %}{% for x in [3,14] %}{% for y in [3,14] %}<rect x="{{ x }}" y="{{ y }}" width="7" height="7" rx="1.5"/>{% endfor %}{% endfor %}
+  {% elif name=='search' %}<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+  {% elif name=='expand' %}<path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/>
+  {% elif name=='next' %}<path d="m9 6 6 6-6 6"/>
+  {% elif name=='prev' %}<path d="m15 6-6 6 6 6"/>
+  {% elif name=='close' %}<path d="m6 6 12 12M18 6 6 18"/>
+  {% elif name=='reset' %}<path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/>
+  {% elif name=='shield' %}<path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM9 11l2 2 4-4"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+{% macro close_button() -%}
+<button type="button" data-close class="icon-btn" aria-label="关闭">{{ icon('close',20) }}</button>
+{%- endmacro %}
+{% set wall = users_view=='avatars' %}
+{% set categories = [('all','全部用户'),('custom','自定义头像'),('pending','待验证'),('disabled','已停用')] %}
+<nav class="user-filters" aria-label="筛选用户">
+  {% for key,label in categories %}
+  <a href="{{ page_link(request,users_filter=key,users_page=none) }}" data-filter="{{ key }}" {% if key==users_filter %}aria-current="true"{% endif %}>
+    <i>{{ icon(key,22) }}</i><span>{{ label }}</span><strong>{{ user_counts[key] }}</strong>
+  </a>
+  {% endfor %}
+</nav>
+<section class="directory-panel" aria-label="用户目录">
+  <div class="directory-tools">
+    <form method="get" role="search" class="directory-search">
+      <input type="hidden" name="section" value="users">
+      <input type="hidden" name="users_filter" value="{{ users_filter }}">
+      <input type="hidden" name="users_view" value="{{ users_view }}">
+      <label>{{ icon('search') }}<input type="search" name="users_q" value="{{ users_q }}" placeholder="搜索用户名或邮箱" maxlength="180" aria-label="搜索用户名或邮箱"></label>
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="directory-modes" aria-label="展示方式">
+      {% for key,label in [('list','列表'), ('avatars','头像墙')] %}
+      <a href="{{ page_link(request,users_view=key) }}" data-view-mode="{{ key }}" aria-label="{{ label }}" title="{{ label }}" {% if users_view==key %}aria-current="true"{% endif %}>{{ icon(key) }}<span>{{ label }}</span></a>
+      {% endfor %}
+    </nav>
+  </div>
+  {% if users_q %}<div class="directory-result" role="status"><span>“{{ users_q }}” 在当前分类中找到 {{ user_counts[users_filter] }} 人</span><a href="{{ page_link(request,users_page=none,users_q=none) }}">清除搜索</a></div>{% endif %}
+  {% if accounts %}
+  <div class="{{ 'portrait-wall' if wall else 'directory-list' }}">
+    {% if not wall %}<div class="directory-head" aria-hidden="true"><span>用户</span><span>账号状态</span><span>最近登录</span><span>文件与空间</span><span>操作</span></div>{% endif %}
+    {% for u in accounts %}
+    {% set name = u.username or u.email.split('@')[0] %}
+    {% set state = 'disabled' if u.disabled else 'enabled' if u.verified else 'pending' %}
+    {% set endpoint = '/api/admin/users/'~u.id %}
+    {% set audit_link = '/admin?section=audit&audit_q='~(u.email|urlencode) %}
+    <article class="user-entry" data-uid="{{ u.id }}" data-name="{{ name }}" data-email="{{ u.email }}" data-admin="{{ u.role=='admin' and '1' or '0' }}"
+        data-state="{{ state }}" data-created="{{ u.created_at|localtime }}" data-quota="{{ u.quota/1000000000 }}"
+        data-files="{{ u.files }} 个文件 · {{ u.usage|filesize }}" data-profile="{{ '已完善' if u.profile_completed else '待完善' }}"
+        data-login="{{ (u.login_at|localtime) if u.login_at else '暂无记录' }}" data-region="{{ u.login_region or '' }}" data-audit="{{ audit_link }}">
+      <button type="button" class="portrait" aria-haspopup="dialog" aria-label="查看 {{ name }} 的{{ '自定义' if u.revision else '默认' }}头像"
+          title="查看{{ '自定义' if u.revision else '默认' }}头像" style="--avatar-color:{{ avatar_colors[u.id % (avatar_colors|length)] }}"
+          {% if u.revision %}data-photo="{{ endpoint }}/avatar?v={{ u.revision }}"{% endif %}>
+        {% if u.revision %}
+          <img src="{{ endpoint }}/avatar?v={{ u.revision }}{{ '' if wall else '&size=small' }}" alt="" decoding="async" loading="lazy">
+          <span class="image-error" hidden>加载失败</span>
+        {% else %}<span aria-hidden="true">{{ name[0] }}</span>{% endif %}
+        <i>{{ icon('expand',17) }}</i>
+      </button>
+      <div class="user-identity">
+        <div><strong title="{{ name }}">{{ name }}</strong>{% if u.role=='admin' %}<span class="admin-tag">{{ icon('shield',14) }}管理员</span>{% endif %}</div>
+        {% if not wall %}<span title="{{ u.email }}">{{ u.email }}</span>{% else %}<span>{{ '自定义头像' if u.revision else '默认头像' }}</span>{% endif %}
+      </div>
+      {% if not wall %}
+      <div class="user-status"><span class="user-badge {{ state }}">{{ {'enabled':'已启用','pending':'待验证','disabled':'已停用'}[state] }}</span></div>
+      <a class="user-login" href="{{ audit_link }}" title="查看此邮箱的登录记录" aria-label="{{ name }} 的登录记录">
+        <span>{{ (u.login_at|localtime) if u.login_at else '暂无记录' }}</span><small>{{ u.login_region or ('未知地区' if u.login_at else '') }}</small>
+      </a>
+      <div class="user-storage">
+        <span>{{ u.files }} 个文件</span>
+        <progress value="{{ [u.usage,u.quota]|min if u.quota else (1 if u.usage else 0) }}" max="{{ u.quota or 1 }}" aria-label="空间使用率"></progress>
+        <small>{{ u.usage|filesize }} / {{ u.quota|filesize }}</small>
+      </div>
+      {% endif %}
+      <button type="button" class="manage-user" aria-haspopup="dialog" aria-label="管理 {{ name }}">管理{{ icon('next',16) }}</button>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="directory-empty">{{ icon('search',28) }}<strong>{{ '没有符合搜索条件的用户' if users_q else '当前分类下暂无用户' }}</strong><a href="{{ page_link(request,users_page=none,users_filter=none,users_q=none) }}">查看全部用户</a></div>
+  {% endif %}
+  {% if user_pages>1 %}
+  <nav class="directory-pages" aria-label="用户分页">
+    <span>共 {{ user_counts[users_filter] }} 人 · 第 {{ users_page }} / {{ user_pages }} 页</span>
+    {% if users_page>1 %}<a class="secondary" href="{{ page_link(request,users_page=users_page-1) }}">上一页</a>{% endif %}
+    {% if users_page<user_pages %}<a class="secondary" href="{{ page_link(request,users_page=users_page+1) }}">下一页</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+
+<dialog id="avatar-review" aria-labelledby="avatar-title">
+  <div class="directory-heading"><h2 id="avatar-title">查看头像</h2><small data-position></small>{{ close_button() }}</div>
+  <div class="review-stage">
+    <button class="icon-btn" type="button" data-step="-1" aria-label="上一个头像">{{ icon('prev',22) }}</button>
+    <div class="review-photo" data-picture></div>
+    <button class="icon-btn" type="button" data-step="1" aria-label="下一个头像">{{ icon('next',22) }}</button>
+  </div>
+  <div class="review-person" aria-live="polite"><h3 data-name></h3><p data-email></p><small data-source></small></div>
+  {{ feedback() }}
+  <div class="review-actions">
+    <button type="button" class="secondary danger" data-method="DELETE" data-reset hidden>{{ icon('reset') }}恢复默认头像</button>
+    <button type="button" class="primary" data-close>完成</button>
+  </div>
+</dialog>
+<dialog id="user-editor" aria-labelledby="editor-title">
+  <div class="directory-heading"><h2 id="editor-title">账号管理</h2>{{ close_button() }}</div>
+  <div class="editor-person">
+    <button type="button" data-picture aria-label="放大查看头像" aria-haspopup="dialog"></button>
+    <div><h3 data-name></h3><small data-identity></small></div>
+  </div>
+  <dl>
+    <div><dt>注册时间</dt><dd data-created></dd></div>
+    <div><dt>个人资料</dt><dd data-profile></dd></div>
+    <div><dt>文件使用</dt><dd data-files></dd></div>
+    <div><dt>最近登录</dt><dd data-login></dd></div>
+  </dl>
+  <a class="editor-audit">查看登录记录 {{ icon('next',15) }}</a>
+  <form class="stack" autocomplete="off">
+    <label>登录邮箱<input name="email" type="email" maxlength="254" required></label>
+    <label>容量（GB）<input name="quota_gb" type="number" min="0" step="0.001" required></label>
+    <label class="check"><input type="checkbox" name="disabled">停用账号</label>
+    <small data-session-warning hidden>更改邮箱或停用账号会让该用户退出登录。</small>
+    {{ feedback() }}
+    <div class="editor-actions">
+      <button type="button" class="quiet danger" data-method="DELETE" data-remove>删除账号</button>
+      <button type="button" class="secondary" data-close>取消</button><button type="submit" class="primary">保存修改</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="new-user" aria-labelledby="new-user-title"><form class="stack" data-json="/api/admin/users"><h2 id="new-user-title">创建账号</h2><label>邮箱<input type="email" name="email" autocomplete="off" required></label><label>初始密码<input type="password" name="password" minlength="10" required autocomplete="new-password"></label><label>容量（GB）<input type="number" step=".01" min="0" name="quota_gb" value="1" required></label>{{ feedback() }}<div class="dialog-actions"><button type="button" class="secondary" data-close>取消</button><button class="primary">创建</button></div></form></dialog>

@@ -1,0 +1,290 @@
+.auth-main, .profile-layout {
+  --account-ink: #172820;
+  --account-green: #174b3c;
+  --account-line: #d9dfd6;
+  --account-soft: #f1f4e9;
+  --account-muted: #58685c;
+}
+
+main.auth-main {
+  max-width: 1300px;
+  padding-block: clamp(24px, 5.6vh, 78px);
+}
+.auth-main .auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(340px, 1fr);
+  min-height: clamp(500px, 70vh, 675px);
+  padding: 7px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--account-ink);
+  background: #fffefa;
+  border: 1px solid var(--account-line);
+  border-radius: 26px;
+  box-shadow: 0 12px 42px -25px #15332440;
+}
+.auth-layout .auth-form {
+  grid-area: 1 / 2;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 530px);
+  padding: clamp(26px, 4.3vw, 64px);
+}
+.auth-form .auth-heading {
+  margin-bottom: clamp(20px, 3vw, 32px);
+}
+.auth-layout .auth-heading h1, .profile-layout .page-head h1 {
+  font-weight: 680;
+  letter-spacing: -.055em;
+  color: var(--account-ink);
+}
+.auth-layout .auth-heading h1 {
+  font-size: clamp(2.15rem, 3.4vw, 3.25rem);
+  line-height: 1.15;
+}
+.auth-form .auth-heading p, .profile-layout .page-head p {
+  max-width: 32em;
+  color: var(--account-muted);
+  margin-top: .8em;
+}
+.studio-art {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px;
+  background: #15392e;
+}
+.studio-art-photo, .studio-art::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.studio-art-photo {
+  background: url('/static/studio-stage.webp') 63% 53% / cover no-repeat,
+              linear-gradient(130deg, #102019, #355b47);
+}
+.studio-art::after {
+  content: "";
+  background: linear-gradient(8deg, #081c15cc 0%, #0b1f1640 34%, transparent 53%);
+}
+.studio-art figcaption {
+  position: absolute;
+  z-index: 1;
+  left: clamp(24px, 3.1vw, 46px);
+  bottom: clamp(23px, 3.4vw, 51px);
+  font: 550 clamp(1.65rem, 2.8vw, 3rem)/1.26 "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+  letter-spacing: -.045em;
+  color: #fbf9eb;
+}
+.studio-art figcaption span {
+  display: block;
+  color: #d8ee96;
+}
+.auth-layout .login-tabs {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  gap: 0;
+  margin-bottom: 24px;
+  border: 1px solid #dce2d8;
+  border-radius: 11px;
+  background: #f0f3eb;
+}
+.login-tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border: 1px solid #d2dbce;
+  border-radius: 7px;
+  background: #fffefa;
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px #243f301a;
+}
+.login-tabs:has(#code-tab[aria-selected=true])::before { transform: translateX(100%); }
+.auth-layout .login-tabs [role=tab] {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  font-size: .9rem;
+  color: var(--account-muted);
+}
+.auth-layout .login-tabs [role=tab][aria-selected=true] {
+  color: var(--account-green);
+  font-weight: 700;
+}
+.auth-layout :where(label, .label-row, .code-group), .profile-layout label {
+  color: var(--account-ink);
+}
+:is(.auth-layout, .profile-layout) .stack input:not([type=hidden], [type=file]) {
+  min-width: 0;
+  min-height: 48px;
+  font-weight: 400;
+  border: 1px solid #c9d2c6;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--account-ink);
+}
+:is(.auth-layout, .profile-layout) .stack input::placeholder { color: #748073; }
+:is(.auth-layout, .profile-layout) .stack input:focus-visible {
+  outline: 2px solid var(--account-green);
+  outline-offset: 1px;
+}
+:is(.auth-layout, .profile-layout) .password-toggle {
+  min-height: 48px;
+  color: var(--account-muted);
+}
+.auth-form .stack, .profile-card .stack { gap: 18px; }
+.auth-form .auth-submit, .profile-card .primary {
+  min-height: 48px;
+  padding-inline: 22px;
+  color: #fffefa;
+  background: #174b3c;
+  border-color: #174b3c;
+  border-radius: 9px;
+}
+.auth-form .auth-submit:not(:disabled):hover, .profile-card .primary:not(:disabled):hover {
+  background: #103d30;
+  border-color: #103d30;
+}
+.auth-form .auth-submit::after {
+  content: "→" / "";
+  display: inline-block;
+  margin-left: 2px;
+  font: 1.2rem/1 Arial, sans-serif;
+}
+.auth-form .auth-submit[aria-busy=true]::after { visibility: hidden; }
+.auth-form .auth-alternatives {
+  border-top: 1px solid var(--account-line);
+  margin-top: 22px;
+  padding-top: 12px;
+  color: var(--account-muted);
+}
+:is(.auth-layout, .profile-layout) .feedback:not(:empty) {
+  background: #edf4dd;
+  color: #294c2e;
+}
+:is(.auth-layout, .profile-layout) .feedback.error { color: #842c38; background: #fbece9; }
+
+.profile-layout { max-width: 1130px; margin-inline: auto; }
+.profile-layout.profile-setup { max-width: 660px; }
+.profile-layout .profile-panels {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(16px, 2vw, 30px);
+  align-items: start;
+}
+.profile-setup .profile-panels { grid-template-columns: 1fr; }
+.profile-layout .profile-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--account-line);
+  border-radius: 18px;
+  padding: clamp(20px, 2.5vw, 35px);
+  background: #fffefa;
+}
+.profile-card .profile-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 0 24px;
+  font-size: 1.3rem;
+  color: var(--account-ink);
+}
+.profile-card-title i {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  color: #27563c;
+  background: #edf3df;
+}
+.profile-card-title i::before, .profile-card-title i::after { content: ""; position: absolute; border: 1.65px solid currentColor; }
+.profile-person::before { width: 7px; height: 7px; border-radius: 50%; top: 8px; }
+.profile-person::after { width: 16px; height: 8px; border-radius: 10px 10px 4px 4px; bottom: 8px; }
+.profile-lock::before { width: 8px; height: 8px; border-radius: 7px 7px 0 0; top: 9px; }
+.profile-lock::after { width: 16px; height: 11px; bottom: 9px; border-radius: 3px; background: #edf3df; }
+.profile-card .avatar-editor {
+  align-items: center;
+  gap: clamp(13px, 2vw, 20px);
+  border-radius: 12px;
+  padding: clamp(12px, 1.75vw, 20px);
+  background: #f2f4ed;
+}
+.profile-card .avatar-preview { outline: 2px solid white; box-shadow: 0 0 0 3px #d7dfd2; }
+.profile-card .profile-email {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 2px 0 16px;
+  border-top: 0;
+  border-bottom: 1px solid var(--account-line);
+}
+.profile-card .profile-email strong { font-size: .95rem; margin: 0; text-align: end; }
+.profile-card .email-change { margin-top: 24px; border-color: var(--account-line); }
+.profile-card .email-change summary { padding-block: 12px; min-height: 44px; color: var(--account-green); }
+.profile-card .email-change[open] summary { margin-bottom: 5px; }
+@media (max-width: 790px) {
+  .auth-layout .auth-form { padding: 28px 22px; }
+  .auth-main .auth-layout { grid-template-columns: minmax(215px,.8fr) minmax(265px,1fr); }
+  .profile-layout .profile-panels { grid-template-columns: minmax(0,1fr); }
+  .profile-layout { max-width: 640px; }
+}
+@media (max-width: 620px) {
+  main.auth-main, main.auth-main:has(.login-layout) { max-width: 500px; padding-block: 18px 32px; }
+  .auth-main .auth-layout {
+    min-height: 0;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto auto;
+    padding: 5px;
+    border: 1px solid var(--account-line);
+    border-radius: 19px;
+  }
+  .studio-art {
+    grid-area: 1 / 1;
+    height: clamp(80px, 19vw, 105px);
+    border-radius: 14px;
+  }
+  .studio-art-photo { background-position: 64% 53%; }
+  .studio-art::after { background: linear-gradient(to right, #0c1e16aa, transparent 66%); }
+  .studio-art figcaption { left: 20px; bottom: 13px; font-size: 1.2rem; line-height: 1.24; }
+  .auth-layout .auth-form { grid-area: 2 / 1; padding: clamp(19px, 6vw, 29px) clamp(12px, 4.3vw, 25px) 6px; }
+  .auth-layout .auth-heading { margin-bottom: 17px; }
+  .auth-layout .auth-heading h1 { font-size: 1.95rem; }
+  .auth-layout .login-tabs { margin-bottom: 16px; }
+  .auth-form .stack { gap: 13px; }
+  .auth-form .auth-alternatives { margin-top: 16px; padding-top: 6px; }
+  .profile-layout .profile-card { padding: 18px 15px; }
+  .profile-card .avatar-editor { flex-wrap: wrap; }
+  .profile-card .avatar-tools { flex: 1 1 155px; }
+  .profile-card .profile-email { grid-template-columns: 1fr; gap: 2px; }
+  .profile-card .profile-email strong { text-align: start; }
+}
+@media (max-height: 500px) and (max-width: 620px) {
+  .auth-layout .studio-art { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-art-photo { animation: projector-reveal 850ms cubic-bezier(.16,.76,.22,1) both; }
+  .login-tabs::before { transition: transform 185ms cubic-bezier(.24,.75,.28,1); }
+  .login-form [role=tabpanel]:not([hidden]), .profile-card details[open] > form {
+    animation: account-reveal 185ms cubic-bezier(.18,.72,.27,1);
+  }
+  .avatar-preview :is(img,canvas):not([hidden]) { animation: portrait-reveal 180ms ease-out; }
+  .auth-submit::after { transition: transform 150ms ease-out; }
+  .auth-submit:is(:hover,:focus-visible)::after { transform: translateX(4px); }
+  .profile-card .avatar-choose, .auth-layout .auth-submit { transition: background-color 140ms, transform 140ms; }
+  .profile-card .avatar-choose:active, .auth-layout .auth-submit:active { transform: translateY(1px); }
+  @keyframes account-reveal { from { opacity: .28; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes portrait-reveal { from { opacity: .4; transform: scale(.95); } to { opacity: 1; transform: none; } }
+  @keyframes projector-reveal { from { opacity: .56; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
+}

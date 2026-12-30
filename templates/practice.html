@@ -1,0 +1,98 @@
+{% from 'intro.html' import symbol %}
+<dialog id="practice-wait" aria-labelledby="practice-wait-label">
+  <div class="sheet-body">
+    <div class="sheet-head section-line">
+      <strong id="practice-wait-label" role="status">正在载入练习稿…</strong>
+      <button class="secondary soft" type="button">取消</button>
+    </div>
+  </div>
+</dialog>
+<template id="practice-view" data-src="{{ static_url('practice.js') }}" data-style="{{ static_url('practice.css') }}">
+  <dialog id="practice" aria-label="练习模式">
+    <div class="pr-desk">
+      <header class="pr-top">
+        <div class="pr-name">
+          <span class="pr-mark" aria-hidden="true">{{ symbol('book',21) }}</span>
+          <strong>练习模式</strong><span class="pr-title"></span>
+        </div>
+        <div class="pr-clock">
+          <span class="pr-total" role="timer" aria-label="本次练习用时">00:00</span>
+          <button type="button" data-pr="timer"><i aria-hidden="true"></i><span>开始计时</span></button>
+        </div>
+        <div class="pr-tools">
+          <button type="button" data-pr="theme" aria-label="深色模式" title="深色模式" aria-pressed="false">{{ symbol('moon') }}{{ symbol('sun') }}</button>
+          <button type="button" data-pr="full" aria-label="全屏练习" title="全屏练习" aria-pressed="false" hidden>{{ symbol('expand',18) }}{{ symbol('collapse',18) }}</button>
+          <button type="button" data-pr="finish" aria-label="结束练习">结束<span>练习</span></button>
+        </div>
+      </header>
+      <div class="pr-panes">
+        <section class="pr-visual" aria-label="当前幻灯片">
+          <div class="pr-stage" tabindex="0" aria-label="幻灯片，左右滑动或按方向键翻页，双击或双指缩放" autofocus>
+            <div class="pr-image"></div>
+            <div class="pr-loading" role="status">正在载入…</div>
+            <div class="pr-error" hidden><span role="alert">本页加载失败</span>
+              <button type="button" data-pr="retry">重新加载</button>
+            </div>
+          </div>
+          <div class="pr-strip" aria-label="快速选页" role="group"></div>
+        </section>
+        <div class="pr-divider" role="separator" tabindex="0" aria-label="调整幻灯片与讲稿的比例" title="拖动调整比例，双击恢复默认"><i></i></div>
+        <section class="pr-paper" aria-label="本页演讲稿">
+          <header class="pr-note-head">
+            <strong>演讲稿</strong><span class="pr-current-time" title="本页累计用时">本页 <b role="timer">00:00</b></span>
+            <div class="pr-font">
+              <button type="button" data-pr="smaller" title="减小字号" aria-label="减小讲稿字号">A−</button>
+              <button type="button" data-pr="larger" title="增大字号" aria-label="增大讲稿字号">A+</button>
+              <button type="button" data-pr="hide" aria-label="隐藏讲稿" title="隐藏讲稿" aria-pressed="false">{{ symbol('eye') }}{{ symbol('hide') }}</button>
+            </div>
+          </header>
+          <div class="pr-reading" tabindex="0" aria-label="演讲稿备注">
+            <div class="pr-text" dir="auto"></div>
+          </div>
+          <div class="pr-blank" hidden>{{ symbol('book',30) }}<strong></strong><p></p>
+            <button type="button" data-pr="reveal" hidden>查看讲稿</button>
+          </div>
+          <div class="pr-scroll-tools" hidden>
+            <button type="button" data-pr="scroll" aria-pressed="false">{{ symbol('scroll',18) }}<span>自动滚动</span></button>
+            <button type="button" data-pr="speed" title="调整滚动速度" aria-label="调整滚动速度">1×</button>
+          </div>
+        </section>
+      </div>
+      <footer class="pr-dock">
+        <div class="pr-position">
+          <button type="button" data-pr="pages" aria-label="选择页面" title="选择页面">{{ symbol('pages',18) }}<span>选页</span>
+            <span class="pr-number" aria-live="polite" aria-atomic="true"><b>1</b> / <span></span></span>
+          </button>
+          <button type="button" data-pr="zoom" title="放大幻灯片" aria-label="放大幻灯片" aria-pressed="false" disabled>{{ symbol('zoom-in',19) }}{{ symbol('zoom-out',19) }}</button>
+        </div>
+        <div class="pr-turn">
+          <button type="button" data-pr="prev" title="上一页（←）">{{ symbol('left',18) }}上一页</button>
+          <button type="button" data-pr="next" title="下一页（→）"><span>下一页</span>{{ symbol('right',18) }}</button>
+        </div>
+        <span class="pr-help"><kbd>←</kbd><kbd>→</kbd> 翻页 <kbd>空格</kbd> 计时</span>
+        <progress class="pr-progress" aria-label="练习进度" value="1"></progress>
+      </footer>
+    </div>
+    <div class="pr-overlay" hidden>
+      <section class="pr-overview" role="dialog" aria-modal="true" aria-labelledby="pr-overview-title">
+        <header><h2 id="pr-overview-title">选择页面</h2>
+          <button type="button" data-pr="return" aria-label="返回练习" title="返回练习">{{ symbol('close') }}</button>
+        </header>
+        <div class="pr-results" hidden>
+          <div><span>累计用时</span><strong></strong></div><div><span>已练页数</span><strong></strong></div>
+        </div>
+        <p class="pr-summary-hint"></p>
+        <div class="pr-list"></div>
+        <div class="pr-decision" hidden>
+          <div class="pr-save-error" role="alert"></div>
+          <div class="pr-actions">
+            <button type="button" data-pr="leave">退出练习</button>
+            <button type="button" data-pr="again">{{ symbol('again',17) }}再练一遍</button>
+            <button type="button" data-pr="save">保存并退出</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="pr-message" role="status" hidden></div>
+  </dialog>
+</template>

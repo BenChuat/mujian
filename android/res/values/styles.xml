@@ -1,0 +1,13 @@
+<resources>
+    <color name="deep">#185B48</color>
+    <color name="paper">#F6F7F1</color>
+    <style name="Mujian" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/deep</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/deep</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

@@ -1,0 +1,87 @@
+<div class="intro-wrap handbook">
+  <header class="intro-heading guide-heading">
+    <h1>使用指南</h1>
+    <a class="primary" href="/tv">{{ symbol('screen',19) }}接收放映</a>
+    <p>一台设备就能<a href="#practice-guide">对着讲稿练习</a>，连接另一台设备即可遥控放映。{% if package and package.code >= 20000 %}Android 版也可在「我的 → 使用指南」离线看说明、用示例练习。{% endif %}</p>
+  </header>
+  <section class="quickstart" aria-label="连接步骤">
+    <div class="guide-steps">
+      <h2>在哪台设备上选稿？</h2>
+      <nav class="guide-switch" aria-label="选择放映方式">
+        <a href="#from-phone">{{ symbol('phone',18) }}手机选稿</a>
+        <a href="#from-computer">{{ symbol('screen',18) }}电脑选稿</a>
+      </nav>
+      <div id="from-phone" class="guide-route">
+        <h3>手机选稿</h3>
+        <ol class="sequence">
+          <li><h3>打开手机控制器</h3><p>{% if package and not native_controller and not apple_mobile %}<a href="/app">下载 Android 版</a>，或{% endif %}打开<a href="/mobile">{{ '手机控制器' if native_controller else '网页版遥控' }}</a>。{% if instance.gallery() %}在「公共作品」里点封面查看文稿详情，点「开始放映」或列表右侧的播放键即可免登录试播。{% else %}登录本站账号，在文件库选择文稿，点「开始放映」。{% endif %}</p></li>
+          <li><h3>让电脑接收放映</h3><p>把手机上的完整放映链接发给电脑，用浏览器打开即可。公共电脑不方便收链接时，打开<a href="/tv">接收放映</a>，输入手机显示的 <b>8 位放映码</b>。</p>
+            <div class="tv-address"><a href="/tv">{{ site_url.split('://')[-1] }}/tv</a>{{ copy_link(site_url~'/tv','复制网址') }}</div>
+          </li>
+          <li><h3>确认画面，开始遥控</h3><p>看到「已显示第 1 页」后，电脑点「全屏」，手机点「下一页」。离场前，在手机点「结束」并确认。</p></li>
+        </ol>
+      </div>
+      <div id="from-computer" class="guide-route">
+        <h3>电脑选稿</h3>
+        <ol class="sequence">
+          <li><h3>电脑上打开一份文稿</h3><p>{% if instance.gallery() %}在<a href="/gallery#works">公共作品</a>中点「开始放映」即可免登录试播。{% endif %}要播放自己的文件，请登录后进入<a href="/library">文件库</a>。</p></li>
+          <li><h3>用手机扫放映页的二维码</h3><p>如果配对窗口已关闭，点「连接设备」重新打开。无法扫码时，展开「查看配对网址」，在手机上打开该网址。</p></li>
+          <li><h3>在手机输入 6 位配对码</h3><p>电脑会显示 <b>6 位配对码</b>。在手机配对页输入后即可切换「演讲稿」和「同步画面」。结束时在电脑点「结束放映」。</p></li>
+        </ol>
+      </div>
+    </div>
+    <section class="try-remote" aria-labelledby="demo-title" data-slide="1">
+      <div class="try-heading"><h2 id="demo-title">试试翻页</h2><span>本页演示</span></div>
+      <div class="trial-monitor" aria-hidden="true">
+        <div class="trial-slide">
+          <span class="trial-sun"></span>
+          <span class="trial-hills"></span>
+          <b>森林的语言</b>
+          <small>01 / 03</small>
+        </div>
+      </div>
+      <div class="trial-phone">
+        <div class="trial-note"><strong>{{ symbol('phone',15) }}手机讲稿</strong><span aria-live="polite" aria-atomic="true">第 1 页 · 先请大家听一听风吹过树叶的声音。</span></div>
+        <div class="trial-buttons" hidden>
+          <button type="button" data-step="-1" disabled>{{ symbol('left',17) }}上一页</button>
+          <button type="button" data-step="1">下一页 {{ symbol('arrow',19) }}</button>
+        </div>
+      </div>
+      <p>仅用于练习，不会连接设备或保存记录。</p>
+    </section>
+  </section>
+  <section class="field-guide" id="practice-guide">
+    <div class="intro-heading"><h2>一个人练习</h2><button class="primary" type="button" data-practice="demo" data-key="forest">{{ symbol('book',18) }}用示例练习</button></div>
+    <p>用《森林的语言》的三页讲稿试讲一次。无需登录或上传，退出后不保存记录。</p>
+    <div class="field-items">
+      <article><h3>{{ symbol('book') }}同屏看稿</h3><p>在文件卡片或详情点「练习」，无需配对。竖屏上下看图和讲稿，横屏左右对照。拖动分隔条就能调整比例。公共作品只显示作者公开的备注。</p></article>
+      <article><h3>{{ symbol('eye') }}试着脱稿</h3><p>点眼睛图标遮住讲稿，卡住时再点「查看讲稿」。长稿支持调字号和自动滚动。手动滚动或换页后会停下。</p></article>
+      <article><h3>{{ symbol('pages') }}挑一页练</h3><p>点页码选页，或在 PPT 上左右滑动。双击或双指放大图表，拖动查看细节，再双击还原。电脑可用方向键，安卓 App 可在「我的」开启音量键翻页。</p></article>
+      <article><h3>{{ symbol('clock') }}逐页复盘</h3><p>点「开始计时」再试讲，切到后台会暂停。结束后点任意一页回看对应讲稿。个人稿可选「保存并退出」，在该文稿的「放映记录」里回看练习。</p></article>
+    </div>
+  </section>
+  <section class="field-guide" id="tools">
+    <div class="intro-heading"><h2>手机遥控技巧</h2><a href="/mobile">打开控制器 {{ symbol('arrow',18) }}</a></div>
+    <div class="field-items">
+      <article><h3>{{ symbol('book') }}提前看稿</h3><p>在「讲稿」中点缩略图或页码，私下预览其他页。点「放映此页」后，大屏才会跟着切换。</p></article>
+      <article><h3>{{ symbol('pen') }}在画面上标注</h3><p>切到「同步画面」，用画笔写画，再点一次画笔换色。橡皮能擦掉两端的笔迹。按住激光笔移动，松开后轨迹渐隐。</p></article>
+      <article><h3>{{ symbol('clock') }}逐页计时</h3><p>点「开始计时」，再次点击可暂停。回到同一页会累加用时。个人库文稿结束时可以选择保存用时和批注。</p></article>
+      <article><h3>{{ symbol('shield') }}暂时隐藏画面</h3><p>点「隐藏画面」让大屏黑屏，手机仍能看稿和切页。在「我的」里可以设置是否同时暂停计时。</p></article>
+    </div>
+  </section>
+  <section class="app-help" id="faq">
+    <h2>常见问题</h2>
+    <div class="questions">
+      <details><summary>Android 手机怎样连接本站？</summary><p>打开 <a href="/app/connect">手机连接码</a>，在幕间 2.1 或以上版本的「我的 → 服务器」点「扫码连接」。也可输入本站网址。先检查域名与站名，再确认连接。各站的账号和文稿相互独立，连接码不会登录账号。</p></details>
+      <details><summary>哪些功能可以免登录使用？</summary><p>查看指南、接收放映、扫码配对与示例练习均可免登录。{% if instance.gallery() %}公共作品允许免登录放映，只显示作者公开的讲稿。下载需要登录，公共放映不保存记录。{% endif %}</p></details>
+      <details><summary>选错了文稿，怎么返回和换稿？</summary><p>还没有屏幕接入时，点左上角返回会撤销本次放映码和链接。屏幕接入后返回文件库，电脑会保持放映。可以点顶部的「继续放映」或「结束」，也可以点另一份文稿的播放键，确认后用新链接或新码连接。切换个人稿件前可以保存上一场的用时和批注。</p></details>
+      {% if package and package.code > 10000 %}<details><summary>安卓控制器怎样检查更新？</summary><p>在「我的」里点「检查更新」，按提示下载并确认安装。第一次更新时，系统可能会询问是否允许幕间安装应用。使用 1.0 的用户请先从<a href="/app">下载页</a>覆盖安装一次。</p></details>{% endif %}
+      <details><summary>放映码失效，或者打开链接后还要填码？</summary><p>手机生成的链接和 8 位放映码共用一次连接机会，3 分钟内有效。若分享软件截断链接，可直接输入放映码。过期后在手机点「重新生成」，再复制新链接或使用新码。已经接入的放映不会受倒计时影响。</p></details>
+      <details><summary>怎么用自己的 PPT，能只放映一次吗？</summary><p>登录后点「从手机选择」，支持 PPTX、PPT 和 PDF。选「临时放映」会上传转换，结束后清理临时文件，不保留记录。选「存入个人库」才会保留文稿并占用个人容量。两种方式都不会删除手机原件。</p></details>
+      <details><summary>用公共电脑时，怎么防止投错屏？</summary><p>在手机的连接页勾选「先确认屏幕」。电脑接入后，先在手机核对并确认，再显示文稿。如果需要换屏，点手机顶部的连接状态，选择「撤回并换屏」。不要将公共电脑设为信任设备，也不要公开转发放映码。</p></details>
+      <details><summary>怎样用音量键翻页，或者放大细节？</summary><p>在 Android 应用的「我的」里开启「音量键翻页」。遥控界面在前台时，上键退一页，下键进一页。在「同步画面」中选择移动工具，可用双指缩放并拖动查看细节。</p></details>
+      <details><summary>两台设备要连同一个 Wi-Fi 吗？</summary><p>不需要，手机可以用流量。两端都要能访问同一个幕间站点。网络波动时，确认电脑接收页在前台，等手机显示已连接和当前页码后再继续翻页。</p></details>
+      <details><summary>为什么动画和视频没有播放？</summary><p>从手机发起时，只放映转换好的静态页，暂不支持页内动画、音频和视频。正式演讲前，请在实际设备上试放一遍。</p></details>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,50 @@
+{% set admin_login = view == 'admin-login' %}
+{% set next = request.query_params.get('next','') %}
+{% set password_url = '/api/auth/admin-login' if admin_login else '/api/auth/login' %}
+<div class="auth-layout login-layout">
+  <section class="auth-form login-form" aria-labelledby="login-title">
+    <div class="auth-heading">
+      <h1 id="login-title">{{ '管理员登录' if admin_login else '登录' ~ instance.NAME }}</h1>
+      {% if not admin_login %}<p><a href="/app/connect">用幕间 App 扫码连接本站 ↗</a></p>{% endif %}
+      {% if admin_login %}<p>进入后台管理用户、审核作品和查看平台记录。</p>{% endif %}
+    </div>
+    <div {% if not instance.mail() %}hidden style="display:none" {% endif %}class="login-tabs" role="tablist" aria-label="登录方式">
+      <button type="button" role="tab" id="password-tab" aria-selected="true" aria-controls="password-login">密码登录</button>
+      <button type="button" role="tab" id="code-tab" aria-selected="false" aria-controls="code-login" tabindex="-1">邮箱验证码</button>
+    </div>
+    <div id="password-login" role="tabpanel" aria-labelledby="password-tab">
+      <form class="stack" method="post" action="{{ password_url }}" data-json="{{ password_url }}">
+        {% if next or not admin_login %}<input name="next" type="hidden" value="{{ next }}">{% endif %}
+        <label>邮箱或用户名<input name="identifier" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="输入邮箱或用户名"></label>
+        <div class="password-group">
+          <div class="label-row"><label for="account-password">密码</label>{% if instance.mail() %}<a href="/forgot-password">忘记密码？</a>{% endif %}</div>
+          <div class="password-wrap"><input id="account-password" name="password" type="password" required maxlength="200" autocomplete="current-password" placeholder="输入登录密码"><button type="button" class="password-toggle" data-password aria-pressed="false" aria-label="显示密码" aria-controls="account-password"><i aria-hidden="true"></i></button></div>
+        </div>
+        {{ feedback() }}<button type="submit" class="primary auth-submit">登录</button>
+      </form>
+    </div>
+    <div id="code-login" role="tabpanel" aria-labelledby="code-tab" hidden>
+      <form class="stack" method="post" action="/api/auth/login-code" data-json="/api/auth/login-code">
+        {% if next or not admin_login %}<input name="next" type="hidden" value="{{ next }}">{% endif %}
+        {% if admin_login %}<input name="scope" type="hidden" value="admin">{% endif %}
+        <label>已验证邮箱<input type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com"></label>
+        <div class="code-group"><label for="login-code">邮箱验证码</label>
+          <div class="code-fields">
+            <input name="code" id="login-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required maxlength="6" placeholder="6 位数字">
+            <button type="button" class="secondary" data-send-code>获取验证码</button>
+          </div>
+        </div>
+        {{ feedback() }}<button type="submit" class="primary auth-submit">登录</button>
+      </form>
+    </div>
+    <div class="auth-alternatives login-links">
+      {% if admin_login %}
+        <a href="/login{% if next %}?next={{ next|urlencode }}{% endif %}">返回普通登录</a>
+      {% else %}
+        {% if instance.registration() %}<span>还没有账号？ <a href="/register">创建账号</a></span>
+        {% else %}<span>本站暂未开放注册，请联系管理员创建账号。</span>{% endif %}
+      {% endif %}
+    </div>
+  </section>
+  {% include 'auth-art.html' %}
+</div>

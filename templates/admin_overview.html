@@ -1,0 +1,53 @@
+<section class="overview" data-platform-dashboard aria-label="平台监测">
+  <header class="ov-heading"><div><h2>用户活动</h2><p class="ov-meta" data-updated>正在读取平台数据…</p></div>
+    <div class="ov-actions"><label class="sr" for="ov-days">统计范围</label><select id="ov-days"><option value="1">近 24 小时</option><option selected value="7">近 7 天</option><option value="30">近 30 天</option></select><button type="button" class="secondary" data-refresh><span class="ov-refresh-icon" aria-hidden="true">↻</span>刷新</button></div>
+  </header>
+  <p class="ov-error" role="status" data-error hidden></p>
+  <div class="ov-backup" data-backup hidden>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3.8 5v6c0 5 3.7 8.7 8.2 11 4.5-2.3 8.2-6 8.2-11V5L12 2Z"/><path d="m8 12 2.5 2.5L16 9"/></svg>
+    <strong data-backup-label></strong><span data-backup-info></span>
+  </div>
+  <noscript><p>启用 JavaScript 后可查看实时统计、趋势和地图。</p></noscript>
+  <div class="ov-metrics">
+    {% for key,title,unit,hint in [('online_users','当前在线','人','最近 5 分钟内活跃'),('active_users','活跃用户','人','统计期内去重账号'),('login_successes','成功登录','次','统计期内成功登录'),('samples','活动采样','次','统计期内记录的活动')] %}
+    <div class="ov-metric"><span>{{ title }}</span><p><strong data-metric="{{ key }}">—</strong><small>{{ unit }}</small></p><small>{{ hint }}</small></div>
+    {% endfor %}
+  </div>
+  <div class="ov-top-grid">
+    <section class="ov-card ov-trend"><header><div><h3>活动趋势</h3><p data-trend-period>北京时间</p></div><label class="sr" for="ov-series">趋势指标</label><select id="ov-series"><option value="users">活跃用户</option><option value="logins">成功登录</option><option value="samples">活动采样</option></select></header>
+      <div class="ov-plot"><span data-axis-high>—</span><span>0</span><svg data-trend role="img" aria-label="活动趋势" viewBox="0 0 480 118" preserveAspectRatio="none"></svg></div>
+      <div class="ov-axis"><span data-first></span><span data-last></span></div>
+      <p class="ov-sampling-note ov-meta" data-sampling-note></p>
+      <details class="ov-breakdown"><summary>查看各时段数据</summary><div class="ov-tablewrap"><table><thead><tr><th scope="col">时间</th><th scope="col">活跃用户</th><th scope="col">成功登录</th><th scope="col">活动采样</th></tr></thead><tbody data-series-rows></tbody></table></div></details>
+    </section>
+    <section class="ov-card ov-host"><header><div><h3>机器负载</h3><p>NAS 主机与数据所在磁盘</p></div></header>
+      <dl>{% for key,label in [('cpu','CPU'),('io','I/O 等待'),('memory','内存'),('disk','磁盘')] %}<div><dt>{{ label }}</dt><dd data-host="{{ key }}">—</dd><progress aria-label="{{ label }}占比" max="100" data-bar="{{ key }}" hidden></progress></div>{% endfor %}</dl>
+      <p class="ov-meta" data-load></p><p class="ov-meta" data-uptime></p>
+    </section>
+  </div>
+  <details class="ov-card ov-response" data-responses hidden>
+    <summary>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>
+      <strong>放映响应</strong><span class="ov-meta">近 10 分钟</span><span class="ov-response-note" data-response-note></span>
+    </summary>
+    <div class="ov-response-body">
+      <p class="ov-meta">以下为 95% 的样本用时上限，每项最多统计最近 2,048 次。</p>
+      <dl>{% for key,label in [('navigation','翻页处理'),('storage','其中排队与写入'),('remote','遥控端往返'),('display','放映端往返')] %}
+        <div data-response="{{ key }}"><dt>{{ label }}</dt><dd><strong>—</strong><small></small></dd></div>
+      {% endfor %}</dl>
+      <p class="ov-meta">翻页处理从 NAS 收到指令算到发出确认。两端往返分别测量 NAS 与设备之间的响应，包含设备处理时间。各项不能直接相加。</p>
+    </div>
+  </details>
+  <section class="ov-card ov-geo"><header><div><h3>用户活跃地图</h3><p>按访问 IP 的离线定位汇总</p></div><div class="ov-actions">
+    <label class="sr" for="ov-map-source">地图统计口径</label><select id="ov-map-source"><option value="active">活跃用户</option><option value="login">成功登录</option></select>
+    <label class="sr" for="ov-map-level">地图范围</label><select id="ov-map-level"><option value="world">全球</option><option value="china" selected>中国</option><optgroup label="省级地图" data-provinces></optgroup></select>
+  </div></header>
+  <div class="ov-geo-grid"><div class="ov-map-box"><div class="ov-map" data-chart="map" role="img" aria-label="按地区统计的地图"></div><p class="ov-map-status" data-map-status role="status">载入地图中…</p><div class="ov-map-foot"><span class="ov-legend">少 <i aria-hidden="true"></i> 多</span><button type="button" class="ov-touch secondary" data-map-touch aria-pressed="false">操作地图</button></div></div>
+    <aside aria-label="当前地图的地区统计"><h4 data-region-heading>地区分布</h4><ol class="ov-ranking" data-ranking></ol><p class="ov-meta" data-region-empty></p><p class="ov-excluded" data-excluded></p></aside></div>
+  </section>
+  <section class="ov-card ov-online"><header><div><h3>最近在线设备</h3><p>近 5 分钟，按账号、IP 和客户端合并</p></div><span class="ov-meta" data-online-total></span></header>
+    <div class="ov-tablewrap"><table><thead><tr><th scope="col">用户</th><th scope="col">IP / 地域</th><th scope="col">客户端</th><th scope="col">最近活动</th></tr></thead><tbody data-online-rows></tbody></table></div>
+    <p class="ov-meta" data-online-empty></p><div class="ov-pager" data-online-pager hidden><button type="button" class="secondary" data-prev>上一页</button><span data-page></span><button type="button" class="secondary" data-next>下一页</button></div>
+  </section>
+</section>
+<script type="module" src="{{ static_url('admin-overview.js') }}"></script>

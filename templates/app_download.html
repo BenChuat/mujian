@@ -1,0 +1,93 @@
+<div class="intro-wrap">
+  <section class="app-banner" aria-labelledby="app-title">
+    <div class="app-pitch">
+      <div class="app-platform">{{ symbol('phone',18) }} {{ 'Android · ' ~ package.version if package else '浏览器版' }}</div>
+      <h1 id="app-title">幕间手机控制器</h1>
+      <p>手机看讲稿、翻页和批注，<br class="narrow-break">大屏只显示幻灯片。</p>
+      <div class="app-choice">
+        {% if not native_controller %}{{ qr() }}{% endif %}
+        <div class="app-links">
+          <a class="secondary" href="/app/connect">已安装 · 扫码连接本站</a>
+          {% if native_controller %}
+            <a class="primary" href="/mobile">{{ symbol('phone') }}回到手机控制器</a>
+          {% elif package %}
+            {% if apple_mobile %}<a class="primary" href="/mobile">{{ symbol('phone') }}打开网页版遥控</a>{% endif %}
+            <a href="/android" class="{{ 'secondary' if apple_mobile else 'primary' }}" download="{{ package.filename }}">{{ symbol('download') }}下载 Android APK</a>
+            <small>Android 8.0 及以上 · {{ package.kb }} KB</small>
+            {% if not apple_mobile %}<a class="browser-link" href="/mobile">免安装，使用网页版 {{ symbol('external',16) }}</a>{% endif %}
+          {% else %}
+            <a class="primary" href="/mobile">{{ symbol('phone') }}打开网页版遥控</a>
+            <small>本站暂未提供 Android 安装包</small>
+          {% endif %}
+        </div>
+      </div>
+      {% if apple_mobile and not native_controller %}<p class="app-tip">iPhone 和 iPad 请直接使用网页版。</p>
+      {% elif package and package.code > 10000 %}<p class="app-tip">已安装 1.0？直接覆盖安装一次。此后在「我的」里检查更新。</p>{% endif %}
+    </div>
+    <div class="app-photos">
+      <div class="preview-orbit" aria-hidden="true"></div>
+      <button type="button" data-open="phone-preview" data-preview="files" aria-label="放大查看手机选稿界面" class="device files-device">
+        <img src="{{ static_url('intro/files.png') }}" alt="手机选稿界面，可从手机选择文件或试播公共作品" width="720" height="1520">
+      </button>
+      <button type="button" data-open="phone-preview" data-preview="presenter" aria-label="放大查看同步画面和画笔界面" class="device presenter-device">
+        <img src="{{ static_url('intro/presenter.png') }}" alt="同步画面中的画笔、激光笔和橡皮工具" width="720" height="1520">
+      </button>
+    </div>
+  </section>
+  <dialog id="phone-preview" class="photo-large" aria-labelledby="preview-title">
+    <div class="code-title"><h2 id="preview-title">控制器预览</h2><button type="button" class="icon-btn" data-close aria-label="关闭" autofocus>{{ symbol('close') }}</button></div>
+    <img alt="">
+  </dialog>
+  <section class="app-start" aria-labelledby="app-start-title" id="install">
+    <div class="intro-heading"><h2 id="app-start-title">第一次放映</h2><a href="/guide">完整使用指南 {{ symbol('arrow',18) }}</a></div>
+    <ol class="onboard">
+      <li>
+        {% if package and not native_controller and not apple_mobile %}
+          <h3>在手机安装</h3>
+          <p>用 Android 手机下载安装包，在下载列表中打开 <b>{{ package.filename }}</b>，按系统提示安装。</p>
+        {% else %}
+          <h3>打开手机控制器</h3>
+          <p>手机和电脑都需要联网。打开<a href="/mobile">手机控制器</a>，电脑进入幕间首页。</p>
+        {% endif %}
+      </li>
+      <li><h3>选一份文稿</h3><p>点「练习」就能在手机上同时看 PPT 和讲稿。要连接大屏，点播放键生成放映码。公共作品可免登录试用，也可以登录后从个人库或手机选稿。</p></li>
+      <li><h3>连接电脑</h3><p>在电脑上打开手机分享的完整放映链接，或点<a href="/tv">接收放映</a>，输入手机上的 8 位放映码。</p></li>
+    </ol>
+  </section>
+  <section class="app-help" aria-labelledby="install-help">
+    <h2 id="install-help">安装与版本</h2>
+    <div class="questions">
+      <details><summary>已经安装，怎样连接本站？</summary><p>打开<a href="/app/connect">手机连接码</a>。在幕间 Android 版 2.1.0 或以上版本的「我的 → 服务器」中选择扫码，也可以手动输入本站 HTTPS 地址。请先核对域名，再连接并登录。切换站点不会迁移账号或文件。</p></details>
+      {% if package and package.code > 10000 %}
+      <details><summary>怎样在应用内更新？</summary>
+        <p>在手机上打开「我的 → 检查更新」。如果有新版本，点「立即更新」，首次使用时按系统提示允许幕间安装应用，返回幕间后再按系统提示确认安装。当前正在放映时，请先结束本场。</p>
+        <p>1.0 版首次升级需要在手机浏览器下载新版，直接覆盖安装即可。请保留旧版，无需先卸载。</p>
+        {% if native_controller %}{{ copy_link(site_url~'/app','复制下载页网址') }}{% endif %}
+        <p>本版更新</p>{% for line in package.notes.splitlines() %}<p>{{ line }}</p>{% endfor %}
+      </details>
+      {% endif %}
+      {% if package and not native_controller %}
+      <details><summary>手机上无法下载或安装，怎么办？</summary>
+        <p>如果在聊天软件中打不开安装包，请在系统浏览器里打开本页再下载。安装时如系统询问，仅授权本次使用的浏览器或文件管理器，安装后可关闭该权限。若设备限制安装，请直接使用<a href="/mobile">网页版遥控</a>。</p>
+        {{ copy_link(site_url~'/app','复制下载页网址') }}
+      </details>
+      {% endif %}
+      <details><summary>需要安装才能遥控吗？</summary>
+        <p>Android、iPhone 和平板都可以打开<a href="/mobile">网页版</a>。Android 应用还可以接收从文件管理器分享的文稿，并在「我的」里开启音量键翻页。放映电脑只需浏览器。</p>
+      </details>
+      {% if package %}
+      <details><summary>哪些功能可以离线使用？如何校验安装包？</summary>
+        {% if package.code >= 20000 %}
+        <p>Android 原生界面随安装包一起提供。断网时可以从「我的 → 使用指南」阅读说明、使用三页示例练习。登录、访问文稿、上传转换和跨设备放映需要连接幕间服务。</p>
+        {% else %}
+        <p>这一版需要联网加载手机控制器。</p>
+        {% endif %}
+        <p>当前安装包为 {{ package.filename }}，版本 {{ package.version }}，包名 cn.benchuat.mujian。</p>
+        <p>如需核对下载文件，请比较 SHA-256 校验值。</p><code class="app-digest">{{ package.checksum }}</code>
+        {{ copy_link(package.checksum,'复制校验值') }}
+      </details>
+      {% endif %}
+      <details><summary>能在不同的网络上放映吗？</summary><p>可以，手机和放映设备都能访问幕间即可。手机发起的放映使用转换好的静态页面，不播放页内动画、音频或视频。</p></details>
+    </div>
+  </section>
+</div>

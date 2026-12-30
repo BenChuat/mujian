@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.webp binary
+*.jpg binary
+*.ico binary
+*.woff* binary
+static/vendor/*.js linguist-vendored
+static/maps/** linguist-vendored

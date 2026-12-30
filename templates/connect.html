@@ -1,0 +1,62 @@
+<div class="mj-wrap">
+{% if mode=='launch' %}
+  <section class="mj-focus" data-redeem>
+    <span class="mj-mark" aria-hidden="true"></span><h1>正在准备放映</h1>
+    <p role="status">正在核对文稿和本次授权…</p>
+    <a hidden class="secondary" href="/connections">查看我的放映记录</a>
+  </section>
+{% elif mode=='consent' %}
+  <section class="mj-focus">
+    <span class="mj-tag">关联账号</span>
+    <h1>允许 {{ client.name }} 连接幕间？</h1>
+    <p class="mj-domain">{{ client.origin }}</p>
+    <p>将关联当前幕间账号 <strong>{{ user.username }}</strong>。点击同意前，请确认你正在使用这个网站。</p>
+    <ul><li>允许网站查询绑定状态和用户名。</li><li>你可在放映结束时选择保存个人文稿、用时或批注。</li><li>网站无法浏览你的文件库或读取密码，随时可以解除绑定。</li></ul>
+    <div class="mj-buttons"><button class="secondary" data-consent="{{ nonce }}" value="deny">取消</button><button class="primary" data-consent="{{ nonce }}" value="allow">同意绑定</button></div>
+  </section>
+{% elif mode=='accounts' %}
+  <div class="mj-heading"><div><p class="mj-overline">我的文件库</p><h1>外部放映记录</h1></div><a class="secondary" href="/library">返回文件库</a></div>
+  <section class="mj-panel">
+    <h2>关联应用</h2>
+    {% for link in links %}
+    <article class="mj-row"><div><strong>{{ link.name }}{% if not link.enabled %} · 已停用{% endif %}</strong>
+      <small>{{ link.origin }} · {{ link.created|localtime }} 绑定</small></div>
+      <button class="secondary" data-mj-post="/connections/{{ link.id }}/unlink" data-confirm="解除绑定后，需要重新绑定才能回看原稿。保留已保存的个人文稿和记录。">解除绑定</button></article>
+    {% else %}<p>尚未关联应用。从 Paper 等接入网站选择「绑定幕间」后，可以在这里管理。</p>{% endfor %}
+  </section>
+  <section class="mj-panel">
+    <h2>我的计时和批注</h2><p>回看他人文稿时需要重新验证访问权限。自己保存的文稿和记录可从<a href="/library">文件库</a>打开。</p>
+    {% for entry in items %}
+    <article class="mj-row"><div><strong><a href="/connections/records/{{ entry.id }}">{{ entry.title }}</a></strong>
+        <small>{{ entry.app_name }} · {{ entry.date }} · {{ entry.time }} · {{ entry.marked }} 页批注</small></div>
+      <div class="mj-buttons"><a class="secondary" href="/connections/records/{{ entry.id }}">查看记录</a>
+      <button class="mj-danger" data-mj-post="/connections/records/{{ entry.id }}/delete" data-confirm="永久删除本场逐页计时和批注？">删除</button></div></article>
+    {% else %}<p class="mj-empty">还没有外部文稿的放映记录。</p>{% endfor %}
+    {% if pages>1 %}<nav class="mj-buttons">{% if current>1 %}<a href="?page={{ current-1 }}">上一页</a>{% endif %} {{ current }} / {{ pages }} {% if current<pages %}<a href="?page={{ current+1 }}">下一页</a>{% endif %}</nav>{% endif %}
+  </section>
+{% elif mode=='report' %}
+  <a href="/connections">← 外部放映记录</a>
+  <div class="mj-heading"><div><p class="mj-overline">{{ report.app_name }} · {{ report.date }}</p><h1>{{ report.title }}</h1>
+    <p>{{ report.time }} · {{ report.pages }} 页 · {{ report.marked }} 页批注</p></div>
+    <button class="primary" data-mj-post="/connections/records/{{ report.id }}/review">{{ '重新验证原稿' if reviewing else '验证权限并回看原稿' }}</button>
+  </div>
+  {% if notice %}<p role="alert">{{ notice }}</p>{% endif %}
+  <p>{{ '讲稿版本已更新，当前显示最新授权的讲稿。' if changed else '原稿仅本次可见，授权有效期为 10 分钟。' if reviewing else '这里仅保留你的用时和笔迹。验证权限后可叠加原稿并查看讲稿。' }}</p>
+  <div class="mj-replay">
+    {% for page in slides %}
+    <article class="mj-panel">
+      <div class="mj-heading"><strong>第 {{ page.number }} 页{% if page.title %} · {{ page.title }}{% endif %}</strong><span class="mj-tag">{{ page.duration }}</span></div>
+      {% if reviewing or page.ink %}
+      <div class="mj-canvas" style="aspect-ratio:{{ page.width }}/{{ page.height }}">
+        {% if reviewing %}<img alt="第 {{ page.number }} 页原稿" loading="lazy" src="/connections/records/{{ report.id }}/slides/{{ page.number }}">{% endif %}
+        <svg viewBox="0 0 {{ page.width }} {{ page.height }}" role="img" aria-label="本页批注">
+          {% for m in page.ink %}{% if m.dot %}<circle cx="{{ m.x }}" cy="{{ m.y }}" r="{{ m.radius }}" fill="{{ m.color }}"/>{% else %}<polyline points="{{ m.points }}" fill="none" stroke="{{ m.color }}" stroke-width="{{ m.width }}" stroke-linecap="round" stroke-linejoin="round"/>{% endif %}{% endfor %}
+        </svg>
+      </div>
+      {% endif %}
+      {% if reviewing and page.notes %}<details><summary>查看讲稿</summary><p class="mj-notes">{{ page.notes }}</p></details>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+{% endif %}
+</div>

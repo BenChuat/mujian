@@ -1,0 +1,33 @@
+<div class="instance-about">
+  <section class="instance-card" aria-labelledby="instance-title">
+    <div class="instance-copy">
+      <span class="instance-tag">连接服务器</span>
+      <h1 id="instance-title">{{ instance.NAME }}</h1>
+      <p>在 Android 版幕间的「我的 → 服务器」选择「扫码连接」，核对名称和地址后再登录。</p>
+      <div class="instance-address"><code id="instance-origin">{{ site_url }}</code><button class="secondary" id="copy-origin" type="button">复制地址</button></div>
+      <small id="instance-feedback" role="status">账号、个人文稿和记录保存在本站。连接码仅包含站点地址，不授予登录或放映权限。</small>
+    </div>
+    <div class="instance-code">
+    {% if site_url.startswith("https://") %}
+      <canvas id="instance-qr" width="232" height="232" data-target="{{ site_url }}/app/connect" aria-label="用幕间 App 扫码连接此服务器"></canvas>
+      <strong>幕间 App · 服务器连接码</strong>
+      <script defer src="{{ static_url('vendor/qrcode.js') }}"></script>
+    {% else %}
+      <strong>本机体验模式</strong><p>先为此站配置手机可访问的 HTTPS 地址，再生成连接码。</p>
+    {% endif %}
+    </div>
+  </section>
+  <section class="instance-note">
+    <h2>关于幕间 <small>{{ instance.VERSION }}</small></h2>
+    <p>幕间 Mujian 由 <b>benchuat</b> 发起。允许免费非商业使用。对外发布修改版或提供在线服务，须公开对应源码、保留来源和改动说明。商用需另获书面授权。</p>
+    {% if instance.CHANGES %}<p>非官方修改版 · {{ instance.CHANGES }}</p>{% endif %}
+    <div class="instance-links">
+      <a href="{{ instance.OFFICIAL }}" rel="noreferrer">原项目官网 ↗</a>
+      {% if instance.SOURCE %}<a href="{{ instance.SOURCE }}" rel="noreferrer">本版源码 ↗</a>{% endif %}
+      {% if instance.REPOSITORY and instance.SOURCE != instance.REPOSITORY %}<a href="{{ instance.REPOSITORY }}" rel="noreferrer">项目仓库 ↗</a>{% endif %}
+      <a href="/about/license">使用许可</a><a href="/about/notice">项目来源</a>
+      <a href="/about/credits">第三方致谢</a><a href="/guide">使用指南</a>
+    </div>
+  </section>
+</div>
+<script defer src="{{ static_url('instance.js') }}"></script>

@@ -1,0 +1,934 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "幕间 · 放映接入 API",
+    "contact": {"name": "benchuat", "url": "https://ppt.benchuat.cn:9696/"},
+    "license": {"name": "幕间非商业源码许可协议 1.0"},
+    "version": "1.0.0",
+    "description": "仅限可信服务端调用。所有容量以字节为单位，时间戳为 Unix 秒。"
+  },
+  "servers": [
+    {
+      "url": "/api/integrations/v1"
+    }
+  ],
+  "security": [
+    {
+      "applicationKey": []
+    }
+  ],
+  "paths": {
+    "/documents": {
+      "post": {
+        "operationId": "prepareDocument",
+        "summary": "登记不可变版本或命中缓存",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Manifest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{key}": {
+      "get": {
+        "operationId": "readDocument",
+        "summary": "读取状态和缺失资源",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{key}/assets": {
+      "post": {
+        "operationId": "uploadAssets",
+        "summary": "按清单上传 PNG 或原文件",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Identifier"
+            }
+          },
+          {
+            "name": "pages",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,3}(,[0-9]{1,3})*$",
+              "maxLength": 799
+            },
+            "example": "1,2,3",
+            "description": "按顺序拼接，单批最多 150 项与 250 MB，不得重复。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/launches": {
+      "post": {
+        "operationId": "launch",
+        "summary": "签发 60 秒一次性放映或回看入口",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reviews": {
+      "post": {
+        "operationId": "review",
+        "summary": "识别待回看原稿，接入方仍须重新验权",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Review"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reference"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/revocations": {
+      "post": {
+        "operationId": "revoke",
+        "summary": "撤销用户当前放映或撤回文稿版本",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Revocation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revoked"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usage": {
+      "get": {
+        "operationId": "usage",
+        "summary": "查看应用空间、场次、队列和近 24 小时统计",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bindings/authorize": {
+      "post": {
+        "operationId": "authorize",
+        "summary": "创建用户主动确认的绑定申请",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Authorize"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bindings/exchange": {
+      "post": {
+        "operationId": "exchange",
+        "summary": "交换授权码并确认绑定",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Exchange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Binding"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bindings/{subject}": {
+      "get": {
+        "operationId": "binding",
+        "summary": "查询绑定状态",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Binding"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unlink",
+        "summary": "解除绑定，保留用户个人记录",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Binding"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "鉴权、版本、配额、格式或转换错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "applicationKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "应用编号.应用密钥"
+      }
+    },
+    "schemas": {
+      "Identifier": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_:.~-]{1,160}$",
+        "not": {
+          "enum": [
+            ".",
+            ".."
+          ]
+        }
+      },
+      "Token": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{43}$"
+      },
+      "Slide": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16000000
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 60000
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "size",
+          "sha256"
+        ]
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250000000
+          },
+          "format": {
+            "enum": [
+              "pdf",
+              "ppt",
+              "pptx"
+            ]
+          }
+        },
+        "required": [
+          "sha256",
+          "size",
+          "format"
+        ]
+      },
+      "Manifest": {
+        "type": "object",
+        "properties": {
+          "external_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "slides": {
+            "type": "array",
+            "maxItems": 600,
+            "items": {
+              "$ref": "#/components/schemas/Slide"
+            }
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "required": [
+          "external_id",
+          "version",
+          "owner",
+          "title"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "source"
+            ]
+          },
+          {
+            "required": [
+              "slides"
+            ],
+            "properties": {
+              "slides": {
+                "minItems": 1
+              }
+            }
+          }
+        ]
+      },
+      "Document": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "status": {
+            "enum": [
+              "uploading",
+              "queued",
+              "processing",
+              "ready",
+              "failed"
+            ]
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "缺失资源序号。0 是原件，1 至 N 是 PNG。"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expires": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "missing",
+          "bytes",
+          "expires",
+          "error"
+        ]
+      },
+      "Launch": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "notes": {
+            "type": "boolean",
+            "default": true
+          },
+          "save": {
+            "type": "boolean",
+            "default": true
+          },
+          "return_path": {
+            "type": "string",
+            "pattern": "^/(?!/)",
+            "maxLength": 650,
+            "default": "/"
+          },
+          "review": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Token"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "document",
+          "subject"
+        ]
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expires_in": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "url",
+          "expires_in"
+        ]
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "$ref": "#/components/schemas/Token"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Identifier"
+          }
+        },
+        "required": [
+          "ticket",
+          "subject"
+        ]
+      },
+      "Reference": {
+        "type": "object",
+        "properties": {
+          "external_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Identifier"
+          }
+        },
+        "required": [
+          "external_id",
+          "version"
+        ]
+      },
+      "Revocation": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "$ref": "#/components/schemas/Identifier"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "external_id": {
+                "$ref": "#/components/schemas/Identifier"
+              },
+              "version": {
+                "$ref": "#/components/schemas/Identifier"
+              }
+            },
+            "required": [
+              "external_id"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "documents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "allocated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "jobs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "quota": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_rooms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_jobs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "links": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "presentations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notes": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "saving": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "documents",
+          "bytes",
+          "allocated",
+          "jobs",
+          "active",
+          "quota",
+          "max_rooms",
+          "max_jobs",
+          "links",
+          "calls",
+          "errors",
+          "presentations",
+          "notes",
+          "saving",
+          "name"
+        ]
+      },
+      "Authorize": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "redirect_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{32,128}$"
+          },
+          "code_challenge": {
+            "$ref": "#/components/schemas/Token"
+          },
+          "code_challenge_method": {
+            "const": "S256"
+          }
+        },
+        "required": [
+          "subject",
+          "redirect_uri",
+          "state",
+          "code_challenge",
+          "code_challenge_method"
+        ]
+      },
+      "Exchange": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "code": {
+            "$ref": "#/components/schemas/Token"
+          },
+          "code_verifier": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._~-]{43,128}$"
+          },
+          "redirect_uri": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "subject",
+          "code",
+          "code_verifier",
+          "redirect_uri"
+        ]
+      },
+      "Binding": {
+        "type": "object",
+        "properties": {
+          "linked": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "linked"
+        ]
+      },
+      "Revoked": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "detail"
+        ]
+      }
+    }
+  }
+}

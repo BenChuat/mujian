@@ -1,0 +1,24 @@
+# Inside an existing HTTPS server block with a certificate for BASE_URL.
+# Use a dedicated domain. This example assumes nginx runs on the Docker host.
+location / {
+    client_max_body_size 260m;
+    proxy_pass http://127.0.0.1:18280;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $mujian_connection;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+    proxy_request_buffering off;
+    proxy_buffering off;
+    proxy_cache off;
+    # Use a log format with $uri instead of $request to omit query strings.
+}
+# Add the following map once in the nginx http block, outside server:
+# map $http_upgrade $mujian_connection {
+#     default upgrade;
+#     '' close;
+# }

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light"><title>启用你的幕间</title>
+  <link rel="stylesheet" href="/setup/install.css"><script defer src="/setup/install.js"></script>
+</head>
+<body>
+  <header><strong><i class="mark" aria-hidden="true"></i>幕间</strong><span>自建版 · 首次设置</span></header>
+  <main>
+    <aside>
+      <span class="eyebrow">MUJIAN　 /　 SETUP</span>
+      <h1>你的幕间，<br>从这里开始。</h1>
+      <p>文稿、账号与放映记录<br>都保存在你自己的服务器上。</p>
+      <ol aria-label="安装步骤">
+        <li aria-current="step">站点与管理员</li><li>访问与容量</li><li>确认并启用</li>
+      </ol>
+      <div class="stage" aria-hidden="true"><div class="screen"><i></i><b></b><em></em></div><span></span><div class="phone"><b></b><i></i></div></div>
+    </aside>
+    <form id="setup" novalidate>
+      <div class="progress"><span id="count">01 / 03</span><progress value="1" max="3" aria-label="完成进度"></progress></div>
+      <section>
+        <h2 tabindex="-1">设置站点</h2>
+        <label>站点名称<input name="name" maxlength="32" required value="我的幕间" autocomplete="organization"></label>
+        <label>对外访问地址<input name="url" type="url" required maxlength="300" placeholder="https://slides.example.org" autocapitalize="none" spellcheck="false"></label>
+        <small id="url-note">使用两台设备都能访问的 HTTPS 地址，可包含端口。</small>
+        <details open id="code-box"><summary>获取一次性安装码</summary><p>在服务器上的项目目录执行，或从安装脚本末尾复制。</p>
+          <div class="cmd"><code>docker compose exec web python -m standalone.launch code</code><button type="button" id="copy">复制</button></div>
+        </details>
+        <label>安装码<input name="code" autocomplete="one-time-code" spellcheck="false" required maxlength="64" placeholder="输入部署主机显示的安装码"></label>
+        <fieldset id="new-admin">
+          <legend>管理员 · admin</legend>
+          <label>管理员邮箱<input name="email" type="email" required maxlength="254" placeholder="name@example.org" autocomplete="email"></label>
+          <div class="pair">
+            <label>设置密码<input name="password" required type="password" minlength="10" maxlength="200" placeholder="至少 10 位" autocomplete="new-password"></label>
+            <label>确认密码<input name="confirm" required type="password" maxlength="200" autocomplete="new-password" placeholder="再次输入"></label>
+          </div>
+        </fieldset>
+        <p id="keep" hidden>已检测到现有管理员。保留原账号、密码与文件，只设置站点选项。</p>
+      </section>
+      <section hidden>
+        <h2 tabindex="-1">访问与容量</h2>
+        <label class="switch"><span>公共作品<small>允许提交作品，审核通过后访客可放映。</small></span><input name="gallery" type="checkbox" role="switch"></label>
+        <label class="switch"><span>邮件服务<small>用于验证邮箱、验证码登录和找回密码。</small></span><input name="mail" type="checkbox" role="switch"></label>
+        <fieldset id="mail-options" hidden disabled>
+          <label>SMTP 主机<input name="smtpHost" required placeholder="smtp.example.org" autocomplete="off"></label>
+          <div class="pair">
+            <label>加密方式<select name="smtpSecurity"><option value="starttls">STARTTLS</option><option value="ssl">TLS</option></select></label>
+            <label>端口<input name="smtpPort" type="number" min="1" max="65535" value="587" required></label>
+          </div>
+          <label>发件邮箱<input name="smtpFrom" type="email" required></label>
+          <label>SMTP 用户名<input name="smtpUser" autocomplete="off"></label>
+          <label>SMTP 授权码<input name="smtpPassword" type="password" autocomplete="new-password"></label>
+        </fieldset>
+        <label class="switch"><span>开放注册<small id="signup-note">需先开启邮件服务。关闭时由管理员创建账号。</small></span><input name="signup" type="checkbox" role="switch" disabled></label>
+        <fieldset><legend>空间分配</legend><div class="pair">
+          <label>站点总容量（GB）<input name="siteGB" required type="number" min="1" max="1000000" value="100"></label>
+          <label>每人默认（GB）<input name="userGB" required type="number" min="1" max="100" value="1"></label>
+        </div><small>按实际磁盘大小设置，还需为文稿转换和备份留出空间。</small></fieldset>
+      </section>
+      <section hidden>
+        <h2 tabindex="-1">确认并启用</h2>
+        <p>检查访问地址与权限，启用后安装码会自动失效。</p>
+        <dl id="review"></dl>
+        <p class="note">账号和个人库仅属于这个站点。手机可在登录页或「关于幕间」扫码连接。</p>
+      </section>
+      <section hidden>
+        <h2 tabindex="-1">幕间已准备好</h2>
+        <p id="ready" role="status">正在启动站点，请稍候…</p>
+        <a id="open" class="button" hidden>登录我的站点 <span>↗</span></a>
+      </section>
+      <p role="alert" id="error" hidden></p>
+      <footer><button id="back" type="button" hidden>上一步</button><button id="next" class="button" type="submit">下一步 →</button></footer>
+    </form>
+  </main>
+</body>
+</html>

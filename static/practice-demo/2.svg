@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <title>一棵树的四季</title>
+  <path fill="#452e43" d="M0 0h1280v720H0z"/>
+  <g fill="#ffbf94" font-family="system-ui, sans-serif">
+    <text x="89" y="112" font-size="24" letter-spacing="6">自然手记　/　FIELD NOTES</text>
+    <text x="81" y="247" font-size="84" font-weight="700">一棵树的四季</text>
+    <text x="89" y="636" font-size="25" letter-spacing="4">02 / 03</text>
+  </g>
+  <g fill="#fff1da" font-family="system-ui, sans-serif" font-size="38" text-anchor="middle">
+    <text x="285" y="605">春</text><text x="522" y="605">夏</text>
+    <text x="758" y="605">秋</text><text x="995" y="605">冬</text>
+  </g>
+  <g fill="none" stroke="#fff1da" stroke-linecap="round" stroke-width="8">
+    <path id="tree" d="M285 520V348m0 86-50-55m50 72 63-73m-63 33 31-46m-60 35-1-34"/>
+    <use href="#tree" x="237"/><use href="#tree" x="473"/><use href="#tree" x="710"/>
+  </g>
+  <g fill="#bdce95">
+    <circle cx="235" cy="377" r="24"/><circle cx="274" cy="353" r="34"/>
+    <circle cx="316" cy="365" r="25"/><circle cx="348" cy="382" r="16"/>
+  </g>
+  <circle fill="#86b28b" cx="522" cy="391" r="87"/>
+  <path fill="#bfd192" d="M522 304a87 87 0 0 0-86 84q61 21 86-84"/>
+  <circle fill="#ed9063" cx="758" cy="397" r="77"/>
+  <path fill="#ffd27d" d="M758 320a77 77 0 0 0-76 77q52 12 76-77"/>
+  <g fill="#ffd27d"><ellipse cx="708" cy="515" rx="25" ry="7"/><ellipse cx="803" cy="502" rx="14" ry="6"/><ellipse cx="835" cy="511" rx="9" ry="5"/></g>
+  <path stroke="#c09a91" stroke-width="2" d="M178 523H1102"/>
+</svg>

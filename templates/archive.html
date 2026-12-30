@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <link rel="icon" href="/static/studio-icon.png" type="image/png">
+  <title>{{ title }} · 幕间</title>
+  <link rel="stylesheet" href="/static/archive.css">
+  <link rel="stylesheet" href="/static/account-nav.css">
+</head>
+<body>
+  <header class="top"><nav aria-label="主导航">
+    <a class="brand" href="/library"><span class="studio-mark" aria-hidden="true"></span>幕间</a>
+    <div class="top-links"><a href="{{ parent_url }}">{{ parent_label }}</a>
+      {% if view != 'notice' %}<a href="/profile">个人资料</a>{% endif %}
+    </div>
+    {% if view != 'notice' %}{% include 'logout.html' %}{% endif %}
+  </nav></header>
+  <main id="content">
+    <header class="page-head">
+      <div><h1>{{ title }}</h1>{% if subtitle %}<p>{{ subtitle }}</p>{% endif %}</div>
+      {% if view == 'archive' %}<a class="button primary" href="/api/rooms/{{ room }}/export.pdf" download>下载批注 PDF</a>{% endif %}
+    </header>
+    {% if view == 'notice' %}<a class="button primary" href="/library">返回文件库</a>
+    {% elif view == 'notes' %}
+    <article class="script" aria-label="本页演讲稿">
+      <header class="script-head">
+        {% if slide_title %}<h2>{{ slide_title }}</h2>{% endif %}
+        <div class="script-time">本页用时 <strong>{{ duration }}</strong></div>
+      </header>
+      {% if notes %}<div class="script-text">{{ notes }}</div>{% else %}<p class="script-empty">此页没有填写演讲稿。</p>{% endif %}
+      <a class="slide-link" href="{{ preview_url }}">查看本页幻灯片与批注</a>
+    </article>
+    {% if previous or following %}<nav class="script-pages" aria-label="切换讲稿">
+      {% if previous %}<a class="button" rel="prev" href="{{ previous.url }}" aria-label="上一页讲稿，第 {{ previous.number }} 页">上一页讲稿 <span>· {{ previous.number }}</span></a>{% endif %}
+      {% if following %}<a class="button" rel="next" href="{{ following.url }}" aria-label="下一页讲稿，第 {{ following.number }} 页">下一页讲稿 <span>· {{ following.number }}</span></a>{% endif %}
+    </nav>{% endif %}
+    {% elif view == 'archive' %}
+    {% if ended %}
+    <dl class="timing-summary" aria-label="演讲用时概览">
+      <div><dt>累计排练用时（不含暂停）</dt><dd>{{ total_duration }}</dd></div>
+      {% if recorded %}<div class="coverage"><dt>已讲页数</dt><dd>{{ visited }} <small>/ {{ total }} 页</small><span class="coverage-ring" style="--coverage: {{ ((100 * visited / total)|round(1)) if total else 0 }}%" aria-hidden="true"></span></dd></div>{% endif %}
+    </dl>
+    {% endif %}
+    <nav class="filters" aria-label="回看内容">
+      {% if ended %}<a href="?view=timing" {% if timing_view %}aria-current="page"{% endif %}>逐页用时</a>{% endif %}
+      <a href="?view=all" {% if not marked_only and not timing_view %}aria-current="page"{% endif %}>全部页 <span>{{ total }}</span></a>
+      <a href="?view=marked" {% if marked_only %}aria-current="page"{% endif %}>有批注 <span>{{ marked }}</span></a>
+    </nav>
+    {% if timing_view and not recorded %}<p class="timing-note">本场没有逐页用时记录。仍可查看各页讲稿及批注。</p>{% endif %}
+    {% if slides %}
+    {% if timing_view %}
+    <table class="timing-list" aria-label="逐页累计用时">
+      <thead><tr><th scope="col">幻灯片</th><th scope="col">累计用时</th><th scope="col">演讲稿</th></tr></thead>
+      <tbody>{% for slide in slides %}
+        <tr id="p{{ slide.number }}">
+          <th scope="row"><span>第 {{ slide.number }} 页</span>{% if slide.title %}<small>{{ slide.title }}</small>{% endif %}</th>
+          <td class="elapsed {% if not slide.visited %}muted{% endif %}">{{ slide.duration }}</td>
+          <td><a class="notes-link" href="{{ slide.notes_url }}" aria-label="查看第 {{ slide.number }} 页讲稿">查看讲稿</a></td>
+        </tr>
+      {% endfor %}</tbody>
+    </table>
+    {% else %}
+    <section class="slides" aria-label="幻灯片回看">
+    {% for slide in slides %}
+      <figure id="p{{ slide.number }}">
+        <figcaption><strong>第 {{ slide.number }} 页</strong><div class="slide-tools">{% if slide.marks %}<span>{{ slide.marks|length }} 笔批注</span>{% endif %}{% if ended %}<a class="notes-link" href="{{ slide.notes_url }}" aria-label="查看第 {{ slide.number }} 页讲稿">查看讲稿</a>{% endif %}</div></figcaption>
+        <div class="sheet">
+          <img alt="第 {{ slide.number }} 页幻灯片" src="/assets/{{ room }}/{{ slide.image }}" width="{{ slide.width }}" height="{{ slide.height }}" loading="lazy" decoding="async">
+          {% if slide.marks %}<svg viewBox="0 0 {{ slide.width }} {{ slide.height }}" aria-hidden="true" preserveAspectRatio="none">
+            {% for mark in slide.marks %}{% if mark.dot %}
+            <circle cx="{{ mark.x }}" cy="{{ mark.y }}" r="{{ mark.radius }}" fill="{{ mark.color }}"/>
+            {% else %}
+            <polyline points="{{ mark.points }}" stroke="{{ mark.color }}" stroke-width="{{ mark.width }}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            {% endif %}{% endfor %}
+          </svg>{% endif %}
+        </div>
+      </figure>
+    {% endfor %}
+    </section>
+    {% endif %}
+    {% else %}<div class="empty">{% if marked_only and total %}<h2>本场没有投影批注</h2><a class="button" href="?view=all">查看全部页面</a>{% else %}<h2>这份课件的所有页面均已隐藏</h2>{% endif %}</div>{% endif %}
+    {% else %}
+    {% if rows %}
+      <ul class="list">{% for row in rows %}
+        <li>{% if row.url %}<a class="session" href="{{ row.url }}">{% else %}<div class="session">{% endif %}
+          <div class="summary"><strong>{{ row.label }}</strong><span>{{ row.detail }}</span></div>
+          <span class="status {% if row.live %}live{% endif %}">{{ row.status }}</span>
+        {% if row.url %}</a>{% else %}</div>{% endif %}</li>
+      {% endfor %}</ul>
+    {% else %}<div class="empty"><h2>{{ empty_message }}</h2>{% if view == 'history' %}<a class="button" href="{{ parent_url }}">返回课件</a>{% endif %}</div>{% endif %}
+    {% endif %}
+    {% if pages > 1 %}<nav class="pager" aria-label="分页">
+      {% if page > 1 %}<a class="button" rel="prev" href="?{{ query }}page={{ page-1 }}">上一组</a>{% endif %}
+      <span>{{ page }} / {{ pages }}</span>
+      {% if page < pages %}<a class="button" rel="next" href="?{{ query }}page={{ page+1 }}">下一组</a>{% endif %}
+    </nav>{% endif %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/showcase/mujian-en-mobile.webp">
+  <img width="100%" src="docs/showcase/mujian-en.webp" alt="Mujian · Your phone. Your stage. A full-screen slide on a computer and private speaker notes on a phone.">
+</picture>
+
+<p align="center">
+  <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>Try the demo</strong></a>　·　
+  <a href="https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk"><strong>Android APK</strong></a>　·　
+  <a href="standalone/README.md"><strong>Self-host</strong></a>　·　
+  <a href="https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1">All downloads</a>　·　
+  <a href="README.md">简体中文</a>
+</p>
+
+**Mujian (幕间)** turns your phone into a slide remote and a teleprompter. Present PPTX, PPT or PDF files in a browser while you read speaker notes, preview the next slide and draw on the screen. Use two browsers or the native Android app.
+
+[Try a three-slide rehearsal](https://ppt.benchuat.cn:9696/guide#practice-guide) with no account or upload. Select **用示例练习** on the Chinese-language demo site.
+
+## Keep your notes on your phone
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/remote-still.webp">
+  <img width="100%" src="docs/showcase/remote.webp" alt="The presenter advances a slide, switches to mirror mode, circles the autumn tree on both screens, undoes the mark and returns to the notes.">
+</picture>
+
+- **Start at the computer.** Open a deck, start presenting, scan the QR code or copy the pairing link, then enter the PIN shown on the display. You can also open a second presenter window on the same computer.
+- **Start on your phone.** Send the one-time display link to the computer. On a shared PC, open the [receiver](https://ppt.benchuat.cn:9696/tv) and type the eight-digit code from your phone. No personal sign-in is needed on the projector.
+- **Point, draw or zoom.** Switch to the mirrored slide, press and drag for a fading laser trail, or draw a line and erase it from either device. Hide the projected image while you keep reading.
+- **Present without Internet.** Export a [Windows offline package](windows/README.md) for your deck ahead of time. Launch it on a Windows x64 PC and pair your phone over a reachable local network or hotspot.
+
+## Find the slide that takes too long
+
+![Rehearsal view with slide thumbnails, a resizable notes panel and a timer](docs/practice/practice-desktop.png)
+
+Rehearse on one screen with adjustable notes and a timer. Revisiting a slide adds to its time. After the run, select a page in the recap to review its notes. Keeping a record is optional.
+
+> Rendering uses LibreOffice, PDFium and installed fonts. Check formulas, animations and media before an important talk. Keep a PDF backup if precise layout matters.
+
+## Self-host on a NAS or Linux server
+
+Extract the [self-host bundle](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) and run the following command from the directory containing `compose.yaml`. Use Docker Engine 25+ with Linux containers and Compose v2.24+. The first build needs Internet access.
+
+```sh
+sh standalone/setup.sh
+```
+
+1. Open [local setup](http://127.0.0.1:18280/setup) and enter the one-time code printed in the terminal. Set the site name, canonical URL, admin email and password.
+2. For phone access, use a trusted HTTPS domain with WebSocket forwarding to the local web service on port `18280`. Keep the NAS administration interface private.
+3. In the Android app, choose your own server and scan the site QR code at `/app/connect` or type its URL. Check the domain before signing in. Accounts, files and records stay separate across servers.
+
+[Deployment guide](standalone/README.md) · [Reverse proxy example](standalone/nginx.conf.example) · [Download configuration](packages/README.md) · [Architecture](docs/architecture.md)
+
+### For teams and developers
+
+- **Run a shared library.** Set user quotas, manage deck versions, review public submissions and check login activity. Authors decide whether to share speaker notes. Guests can present [public decks](https://ppt.benchuat.cn:9696/gallery) with a phone. Downloading the public copy requires sign-in. Public presentations create no personal history.
+- **Integrate your platform.** The [SDK](sdk/README.md) accepts original files or slide images with notes. Each app has its own space. Linking an account and copying a deck to a personal library are separate actions. See the [meeting platform example](docs/paper-integration.md).
+
+## Beta 1 downloads
+
+Server **1.0.0-beta.1** · Android **2.1.0** · SDK **v1**　[Release notes](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1) · [SHA-256 checksums](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS)
+
+| Asset | Use |
+| --- | --- |
+| [Android APK](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/Mujian-2.1.0.apk) | Install on Android 8.0 or later |
+| [Self-host bundle](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) | Deploy on a Linux host or NAS using Docker Compose |
+| [Full source](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-source-1.0.0-beta.1.zip) | Web, conversion, mobile, offline host, SDK, tests and documentation |
+| [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-sdk-v1.zip) | Python client, browser helper, OpenAPI and working example |
+| [Android distribution](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-android-2.1.0.zip) | Serve the APK and update metadata from your own instance |
+| [Windows x64 template](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/windows-x64.zip) | Server-side template for building offline packages. Contains no deck |
+
+## Contribute
+
+[Join the discussion](https://github.com/BenChuat/mujian/discussions) for usage and deployment questions. [Report a problem or suggest a feature](https://github.com/BenChuat/mujian/issues/new/choose) using synthetic slides. Report sensitive issues [privately](SECURITY.md). Read the [development guide](CONTRIBUTING.md) and [contributor agreement](CONTRIBUTOR_AGREEMENT.md) before submitting changes. Contributions to the main project require explicit rights for future commercial relicensing.
+
+[Release preparation](docs/releasing.md) · [Build Android](android/README.md) · [Build the Windows runtime](windows/README.md)
+
+## License and attribution
+
+Mujian is **source-available for free non-commercial use**. Commercial use requires a separate written license. If you distribute a modified build or provide a modified online service to others, publish its complete corresponding source under the same software terms, credit the original project and identify your changes. Private changes for your own use need no publication. Independent applications that only call the public API or use the unmodified SDK can keep their own business code private.
+
+The [Chinese license](LICENSE) governs. See [use cases and commercial licensing](docs/licensing.md), [brand guidance](BRAND.md), [documentation and sample terms](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+**Mujian (幕间)** was created by **benchuat**. [Original project website](https://ppt.benchuat.cn:9696/).

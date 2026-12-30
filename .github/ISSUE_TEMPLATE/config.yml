@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使用与部署交流 · Discussions
+    url: https://github.com/BenChuat/mujian/discussions
+    about: 讨论使用场景、设备配对、反向代理配置或第三方平台接入，请移除个人资料和连接凭据。
+  - name: 安全与隐私 · Security
+    url: https://github.com/BenChuat/mujian/security/policy
+    about: 账号、访问权限、私有文稿或密钥相关问题请私下报告。

@@ -1,0 +1,14 @@
+幕间 Mujian
+原始作者及项目维护者　benchuat
+官方来源　https://ppt.benchuat.cn:9696/
+Copyright © 2026 benchuat 及相应贡献者
+
+本版为幕间独立部署版。示范署名如下。
+基于幕间 Mujian，由 benchuat 发起，来源 https://ppt.benchuat.cn:9696/
+
+修改版请另行列出修改者、版本、变化和公开源码地址。自建站可通过 MUJIAN_REPOSITORY 配置公开仓库，建议额外配置 MUJIAN_SOURCE_URL 指向部署版本。请在修改后更新此文件和软件关于页，不得冒充官方。
+
+原创程序、接口描述、代码示例和构建文件适用同包 LICENSE 中的幕间非商业源码许可协议 1.0。
+本项目原创说明文档、使用指南、示例讲稿与专为演示创作的幻灯片以 CC BY-NC-SA 4.0 许可。转载与改编请标明作者、来源、许可和修改情况，并以相同方式共享。
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+项目名称、标志与图标的品牌权利另行保留。第三方内容适用各自许可，详见 THIRD_PARTY_NOTICES.md 和各组件随附的声明。使用者上传的内容不随项目发布。

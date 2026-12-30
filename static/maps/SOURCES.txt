@@ -1,0 +1,11 @@
+The 36 GeoJSON files here are unmodified data from Apache ECharts 4.9.0,
+map/json (world, China, 34 provincial maps). License and notice retained.
+https://github.com/apache/echarts/tree/4.9.0/map/json
+
+The copies were originally obtained via Paper Radar. The local ECharts
+browser bundle comes from Apache ECharts 6.0.0. Its own notices and the
+licenses of its subcomponents are in static/vendor/echarts-licenses/.
+https://github.com/apache/echarts/tree/6.0.0
+
+The activity dashboard was inspired by Paper Radar. This distribution uses
+Mujian's own activity data model and local map interaction implementation.

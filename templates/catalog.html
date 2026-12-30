@@ -1,0 +1,331 @@
+{% macro badge(state, conversion=false) -%}<span class="badge s-{{ state }}"{% if conversion %} data-conversion-badge{% endif %}>{{ states.get(state,state) }}</span>{%- endmacro %}
+{% macro private_cover(d) -%}<img data-cover loading="lazy" decoding="async" src="/api/decks/{{ d.id }}/cover" alt="">{%- endmacro %}
+{% macro practice_button(d,source,style='secondary',label='练习') -%}
+<button type="button" class="{{ style }} practice-button" data-practice="{{ source }}" data-key="{{ d.id }}" title="同屏查看幻灯片和演讲稿" aria-label="练习：{{ d.title }}">{{ symbol('book',17) }}<span>{{ label }}</span></button>
+{%- endmacro %}
+{% macro play_row(d) -%}
+{% if instance.windows_packages() %}<a class="quiet offline-download" href="/api/decks/{{ d.id }}/offline-package" title="下载 Windows 离线放映包" aria-label="下载离线放映包：{{ d.title }}"><i class="upload-icon" aria-hidden="true"></i><span>离线包</span></a>{% endif %}
+{{ practice_button(d,'library','quiet') }}
+<button type="button" class="play-row" data-room="{{ d.id }}" aria-label="放映：{{ d.title }}"><i aria-hidden="true"></i><span>放映</span></button>{%- endmacro %}
+{% macro public_actions(w) -%}
+<div class="public-actions">
+  <button type="button" class="secondary" data-public-download="{{ w.id }}" title="下载公开版 PPTX" aria-label="下载 PPT：{{ w.title }}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></svg><span>下载 PPT</span>
+  </button>
+  {{ practice_button(w,'public') }}
+  <button type="button" class="primary" data-public-room="{{ w.id }}" aria-label="开始放映：{{ w.title }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.7a1 1 0 0 1 1.5-.86l9 5.3a1 1 0 0 1 0 1.72l-9 5.3A1 1 0 0 1 3 13.3z"/></svg>开始放映</button>
+</div>
+{%- endmacro %}
+{% macro record_dialog() -%}
+<dialog id="record-import" aria-labelledby="record-import-title"><form class="stack" id="record-import-form">
+  <h2 id="record-import-title">导入离线放映记录</h2><p class="muted">选择放映包旁的 .mujian-record.json 文件，导入后可查看逐页用时与批注。</p>
+  <label>记录文件<input type="file" name="record" accept=".json,application/json" required></label>{{ feedback() }}
+  <div class="dialog-actions"><button class="secondary" type="button" data-close>取消</button><button class="primary">导入记录</button></div>
+</form></dialog>
+{%- endmacro %}
+{% macro action(label,url,method='POST',confirm='',cls='secondary') -%}
+<button type="button" class="{{ cls }}" data-action="{{ url }}" data-method="{{ method }}"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>{{ label }}</button>
+{%- endmacro %}
+{% macro feedback() -%}<p class="feedback" role="status" aria-live="polite"></p>{%- endmacro %}
+{% macro upload_dialog(replaces='') %}
+<dialog id="upload" aria-labelledby="upload-title"><form id="upload-form" data-replaces="{{ replaces }}">
+  <h2 id="upload-title">{{ '上传新版本' if replaces else '上传文件' }}</h2>
+  <p class="muted">{{ '旧版本和批注会保留，新版本公开前需要重新审核。' if replaces else '选择 PPTX、PPT 或 PDF 文件，最大 250 MB。' }}</p>
+  <label class="dropzone"><i class="upload-icon" aria-hidden="true"></i><strong data-filename>选择或拖入文件</strong><small data-file-details hidden></small><input type="file" name="file" accept=".pptx,.ppt,.pdf" required aria-label="选择演示文件"></label>
+  <progress value="0" max="100" hidden aria-label="上传进度"></progress>{{ feedback() }}
+  <div class="dialog-actions"><button type="button" class="secondary" data-close>取消</button><button class="primary">上传</button></div>
+</form></dialog>
+{% endmacro %}
+{% macro pager(number,more,key='p') %}{% if number>1 or more %}
+<nav class="pager" aria-label="结果分页">{% if number>1 %}<a class="secondary" href="{{ page_link(request, **{key:number-1}) }}">上一页</a>{% endif %}<span>第 {{ number }} 页</span>{% if more %}<a class="secondary" href="{{ page_link(request, **{key:number+1}) }}">下一页</a>{% endif %}</nav>{% endif %}{% endmacro %}
+{% macro search(label,value='',key='q',section='') %}
+<form class="search" {% if view=='library' %}id="library-search"{% endif %} method="get" role="search">{% if section %}<input type="hidden" name="section" value="{{ section }}">{% endif %}<label><i aria-hidden="true"></i><input type="search" maxlength="180" name="{{ key }}" value="{{ value }}" aria-label="{{ label }}" placeholder="{{ '搜索标题' if view=='library' else label }}"></label><button class="secondary">搜索</button></form>
+{% endmacro %}
+{% macro viewer(count, prefix, suffix='', entries=none, deferred=false, thumbnails=true) %}
+{% if count %}
+{% set private=entries and 'title' in entries[0] %}
+<section class="viewer{% if entries and not deferred %} with-script{% endif %}" data-viewer data-count="{{ count }}" data-prefix="{{ prefix }}" data-suffix="{{ suffix }}" aria-label="幻灯片预览" tabindex="0">
+  {% if entries is not none %}<script type="application/json" class="viewer-data">{{ entries|tojson }}</script>{% endif %}
+  <div class="viewer-main">
+    <div class="viewer-image">
+      <img {% if deferred %}data-src{% else %}src{% endif %}="{{ prefix }}{{ entries[0].n if entries else 1 }}{{ suffix }}" alt="第 1 页预览" decoding="async" fetchpriority="high">
+      <div class="viewer-retry" hidden><span>本页暂时无法载入</span><button type="button" class="secondary" data-page-retry>重新加载</button></div>
+    </div>
+    <progress class="viewer-progress" max="{{ count }}" value="1" aria-hidden="true"></progress>
+    <div class="viewer-controls">
+      <strong data-page-label aria-live="polite">第 1 页，共 {{ count }} 页</strong>
+      <div class="viewer-buttons">
+        <button type="button" class="icon-btn" data-page-prev aria-label="上一页" title="上一页（←）" disabled>‹</button>
+        <select data-page-select aria-label="跳到第几页">{% for n in range(1,count+1) %}<option value="{{ n-1 }}">第 {{ n }} 页</option>{% endfor %}</select>
+        <button type="button" class="icon-btn" data-page-next aria-label="下一页" title="下一页（→）" {% if count==1 %}disabled{% endif %}>›</button>
+      </div>
+    </div>
+    {% if count>1 and not deferred %}<div class="page-strip" data-page-strip data-thumbnails="{{ 1 if thumbnails else 0 }}" role="group" aria-label="快速选页" hidden></div>{% endif %}
+  </div>
+  {% if entries %}
+    <div class="viewer-detail" {% if not private %}data-public-notes{% endif %} {% if deferred %}hidden{% endif %}>
+      <div class="script-head"><h3>{{ '演讲稿' if private else '演讲稿备注' }}</h3>
+        {% if not deferred %}<div class="font-controls"><button type="button" data-script-font="-1" aria-label="减小讲稿字号">A−</button><button type="button" data-script-font="1" aria-label="增大讲稿字号">A＋</button></div>{% endif %}
+      </div>
+      <div class="script-scroll" tabindex="0">
+        {% if private %}
+          <strong data-page-title>{{ entries[0].title }}</strong>
+          <p class="notice" data-page-warnings>{{ entries[0].warnings|join(' · ') }}</p>
+          <span class="muted" data-hidden-note {% if not entries[0].hidden %}hidden{% endif %}>此页在常规放映中隐藏</span>
+        {% endif %}
+        <div {% if private %}data-notes-panel{% endif %}><p data-page-notes class="pre" aria-live="polite">{{ entries[0].notes or '本页没有演讲备注。' }}</p></div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endmacro %}
+{% set titles={'about':'关于幕间','app':'手机控制器下载','guide':'使用指南','connect':'应用与放映记录','gallery':'公共作品','library':'我的文件','deck':'文件详情','login':'登录','admin-login':'管理员登录','register':'创建账号','forgot-password':'找回密码','reset-password':'设置新密码','verify-email':'验证邮箱','resend-verification':'重发验证邮件','admin':'管理后台','work':'作品预览','profile_setup':'完善个人资料','profile':'个人资料'} %}
+{% set native_controller = 'MujianApp/' in request.headers.get('user-agent','') %}
+{% set apple_mobile = 'iPhone' in request.headers.get('user-agent','') or 'iPad' in request.headers.get('user-agent','') %}
+{% set welcome = view=='gallery' and not q and current_page==1 %}
+{% from 'intro.html' import symbol, qr, copy_link with context %}
+{% set login_view=view in ['login','admin-login'] %}
+{% set auth_view=view in ['login','admin-login','register','forgot-password','reset-password','verify-email','resend-verification'] %}
+{% set profile_view=view in ['profile','profile_setup'] %}
+<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>{{ deck.title if view=='deck' else work.title if view=='work' else '首页' if view=='gallery' and not instance.gallery() else titles[view] }} · 幕间{{ ' · ' ~ instance.NAME if instance.NAME != '幕间' else '' }}</title>
+  <link rel="icon" href="{{ static_url('studio-icon.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ static_url('catalog.css') }}">
+  <link rel="stylesheet" href="{{ static_url('account-nav.css') }}">
+  {% if welcome or view in ['app','guide'] %}
+    <link rel="stylesheet" href="{{ static_url('intro.css') }}">
+    {% if not welcome %}<link rel="stylesheet" href="{{ static_url('intro-pages.css') }}">{% endif %}
+    <script defer src="{{ static_url('intro.js') }}"></script>
+  {% endif %}
+  {% if auth_view or profile_view %}<link rel="stylesheet" href="{{ static_url('account-studio.css') }}">{% endif %}
+  {% if view in ['gallery','work','library','deck'] %}
+    <link rel="stylesheet" href="{{ static_url('workspace.css') }}">
+    {# The toast region follows the list and preview. Capture the cover after their markup is parsed. #}
+    <link rel="expect" href="#toast" blocking="render" media="(prefers-reduced-motion: no-preference)">
+    <script async blocking="render" src="{{ static_url('cover-motion.js') }}"></script>
+  {% endif %}
+  {% if view=='admin' %}<link rel="stylesheet" href="{{ static_url('admin-overview.css') }}">{% endif %}
+  <link rel="stylesheet" href="{{ static_url('instance.css') }}">
+  <script defer src="{{ static_url('catalog.js') }}"></script>
+  {% if view=='connect' or section=='integrations' %}<link rel="stylesheet" href="{{ static_url('connect.css') }}"><script defer src="{{ static_url('connect.js') }}"></script>{% endif %}
+  {% if view=='admin' and section=='users' %}
+    <link rel="stylesheet" href="{{ static_url('admin-users.css') }}">
+    <script defer src="{{ static_url('admin-users.js') }}"></script>
+  {% endif %}
+  {% if view in ["library","deck"] %}<script defer src="{{ static_url('offline-library.js') }}"></script>{% endif %}
+  {% if login_view %}<script defer src="{{ static_url('login.js') }}"></script>{% endif %}
+  {% if profile_view %}<script defer src="{{ static_url('profile.js') }}"></script>{% endif %}
+</head>
+<body class="{% if auth_view %}auth-body{% endif %}" data-view="{{ view }}">
+<a href="#main" class="skip">跳到主要内容</a>
+<header class="nav"><div class="nav-inner site-head{% if user %} member-head{% endif %}"><a class="brand" href="/"><span class="studio-mark" aria-hidden="true"></span>幕间</a>
+<nav aria-label="主导航">
+  {% if user %}<a href="/library"{% if view in ['library','deck'] %} aria-current="page"{% endif %}>文件库</a>{% endif %}
+  {% if instance.gallery() %}<a href="/gallery" aria-label="公共作品"{% if view in ['gallery','work'] %} aria-current="page"{% endif %}><span class="nav-long">公共</span>作品</a>{% endif %}
+  <a href="/tv" class="nav-receive">{{ symbol('screen',17) }}接收放映</a>
+  <a href="/guide" aria-label="使用指南"{% if view=='guide' %} aria-current="page"{% endif %}><span class="nav-long">使用</span>指南</a>
+  {% if user %}<a href="/profile" aria-label="个人资料"{% if view=='profile' %} aria-current="page"{% endif %}><span class="nav-long">个人</span>资料</a>{% endif %}
+  {% if user and user.role=='admin' %}<a href="/admin"{% if view=='admin' %} aria-current="page"{% endif %}>管理</a>{% endif %}
+</nav>
+<div class="nav-user">
+  <a class="nav-app" href="{{ '/mobile' if native_controller else '/app' }}"{% if view=='app' %} aria-current="page"{% endif %}>{{ symbol('phone',17) }}{{ '回到遥控' if native_controller else '手机端' if apple_mobile or not package else '下载 App' }}</a>
+  {% if user %}{% set account_name=user.username or user.email.split('@')[0] %}
+  <div class="account-identity"><i aria-hidden="true"><b data-avatar-fallback>{{ account_name[0]|upper }}</b><img src="/api/profile/avatar?size=small" width="31" height="31" alt="" data-avatar-thumb></i><span data-account-name>{{ account_name }}</span></div>
+  {% include 'logout.html' %}{% elif view=='profile_setup' %}{% include 'logout.html' %}{% elif not login_view %}<a class="nav-link" href="/login">登录</a>{% endif %}
+</div></div></header>
+<main id="main" class="main {% if auth_view %}auth-main{% endif %}" tabindex="-1">
+{% if view=='about' %}
+{% include 'about.html' %}
+{% elif view=='app' %}
+{% include 'app_download.html' %}
+{% elif view=='guide' %}
+{% include 'guide.html' %}
+{% elif view=='connect' %}
+{% include 'connect.html' %}
+{% elif login_view %}
+{% include 'login.html' %}
+{% elif auth_view %}
+{% set descriptions={'register':'使用邮箱注册，验证后即可使用个人文件库。','forgot-password':'输入已验证的邮箱，我们会发送密码重置链接。','reset-password':'为账号设置一个新的登录密码。','verify-email':'确认后将前往登录，邮箱会自动填好。','resend-verification':'输入注册时使用的邮箱，以获取新的验证链接。'} %}
+<div class="auth-layout">
+<section class="auth-form"><div class="auth-heading"><h1>{{ titles[view] }}</h1><p>{{ descriptions[view] }}</p></div>
+{% set auth_url='/api/auth/'~{'register':'register','forgot-password':'forgot-password','reset-password':'reset','verify-email':'verify','resend-verification':'resend'}[view] %}
+<form class="stack" method="post" action="{{ auth_url }}" data-json="{{ auth_url }}">
+{% if view in ['register','forgot-password','resend-verification'] %}<label>邮箱<input type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com"></label>{% endif %}
+{% if view in ['register','reset-password'] %}<div class="password-group"><div class="label-row"><label for="account-password">{{ '新密码' if view=='reset-password' else '密码' }}</label></div><div class="password-wrap"><input id="account-password" type="password" name="password" minlength="10" maxlength="200" required autocomplete="new-password" placeholder="至少 10 个字符"><button type="button" class="password-toggle" data-password aria-label="显示密码" aria-pressed="false"><i aria-hidden="true"></i></button></div></div>{% endif %}
+{% if view in ['verify-email','reset-password'] %}<input type="hidden" name="token" data-token>{% endif %}
+{{ feedback() }}<button class="primary auth-submit">{{ {'verify-email':'确认验证','reset-password':'保存新密码','forgot-password':'发送重置邮件','resend-verification':'发送验证邮件'}.get(view,titles[view]) }}</button>
+</form>
+<div class="auth-alternatives"><a href="/login">返回登录</a>{% if view in ['register','verify-email'] %}<a href="/resend-verification">重发验证邮件</a>{% endif %}</div>
+</section>{% include 'auth-art.html' %}</div>
+
+{% elif profile_view %}
+{% include 'profile.html' %}
+
+{% elif view in ['gallery','library'] %}
+{% set library=view=='library' %}
+<div class="workspace workspace-{{ view }}">
+{% if library %}
+<section class="library-heading">
+  <div class="library-title"><h1>{{ titles[view] }}</h1>
+    <div class="capacity" data-library-capacity><span>个人容量</span><strong>{{ usage|filesize }} / {{ user.quota|filesize }}</strong><progress value="{{ usage }}" max="{{ user.quota or 1 }}" aria-label="个人已用容量"></progress></div>
+  </div>
+  <div class="library-actions">
+    <a class="secondary" href="/connections">外部放映记录</a>
+    <button class="secondary" data-open="record-import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>导入离线记录</button>
+    <button class="primary" data-open="upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>上传文件</button>
+  </div>
+</section>
+<div data-resume-slot>
+{% if resume %}
+  <section class="recent-show" data-recent="{{ resume.id }}" aria-label="上次放映">
+    <div class="recent-copy">
+      <div class="recent-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6m2-2v5l3 2"/></svg>上次放映 <time>{{ resume.created|localtime }}</time></div>
+      <h2><a href="/decks/{{ resume.deck }}" title="{{ resume.title }}">{{ resume.title }}</a></h2>
+      <div class="recent-progress"><a class="primary" data-resume href="/show/{{ resume.id }}?resume=1"><i aria-hidden="true"></i>继续放映</a>
+        <progress value="{{ resume.position }}" max="{{ resume.total }}" aria-label="上次放映页码"></progress><span>第 {{ resume.position }} / {{ resume.total }} 页</span>
+      </div>
+    </div>
+    <button class="recent-hide" data-hide-recent aria-label="隐藏这场放映的快捷入口" title="隐藏快捷入口，仍可在放映记录中继续"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </section>
+{% endif %}
+</div>
+{{ upload_dialog() }}{{ record_dialog() }}
+{% else %}
+{% if welcome %}{% include 'welcome.html' %}{% endif %}
+{% endif %}
+{% if library or instance.gallery() %}<div class="workspace-tools"{% if not library %} id="works"{% endif %}>
+  {% if not library %}<div class="gallery-title"><h1>公共作品</h1>{% if not user and instance.registration() %}<a href="/register">创建个人文件库 {{ symbol('external',15) }}</a>{% endif %}</div>{% endif %}
+  {% if library or works or q or current_page>1 %}<div class="list-tools"{% if library %} data-library-search{% if not decks and not q and current_page==1 and status_filter=='all' %} hidden{% endif %}{% endif %}>
+    {{ search('搜索文件标题' if library else '搜索作品标题',q) }}
+    {% if library %}<select form="library-search" name="status" data-library-filter aria-label="按状态筛选文件">{% for key,filter in filters.items() %}<option value="{{ key }}" {% if key==status_filter %}selected{% endif %}>{{ filter[0] }}</option>{% endfor %}</select>{% endif %}
+    {% if q or library and status_filter!='all' %}<a class="reset-search" href="{{ request.url.path }}">清除筛选</a>{% endif %}
+  </div>{% endif %}
+  {% if library %}<small class="library-total" data-library-total data-matched="{{ matched }}">{{ matched }} 份文件</small>
+  <div class="workspace-layout-switch" role="group" aria-label="文件显示方式" hidden>
+    <button type="button" data-layout-choice="grid" aria-label="封面视图" title="封面视图" aria-pressed="true"><i class="layout-grid-icon" aria-hidden="true"></i></button>
+    <button type="button" data-layout-choice="list" aria-label="列表视图" title="列表视图" aria-pressed="false"><i class="layout-list-icon" aria-hidden="true"></i></button>
+  </div>{% endif %}
+</div>
+{% if library %}<p class="notice" data-library-notice role="status" hidden></p><div data-library-results>{% endif %}
+{% if library and decks %}<section class="list-panel" aria-label="文件列表">{% for d in decks %}<article class="file-row" data-deck-id="{{ d.id }}" data-status="{{ d.status }}">
+  <a class="cover" href="/decks/{{ d.id }}" tabindex="-1" aria-hidden="true"><span>{{ d.ext|upper }}</span>{% if d.status=='ready' %}{{ private_cover(d) }}{% endif %}{% if d.publication %}<em class="publication-tag">{{ states[d.publication] }}</em>{% endif %}</a>
+  <div class="file-title"><a href="/decks/{{ d.id }}" title="{{ d.title }}">{{ d.title }}</a><small><b>{{ d.ext|upper }}</b><span>{{ d.size|filesize }}</span><span>{{ d.created_at|shortdate }}</span>{% if d.publication %}<span class="inline-publication">{{ states[d.publication] }}</span>{% endif %}</small></div>
+  <div class="file-controls">{{ badge(d.status,true) }}<div class="file-shortcuts">{% if d.status=='ready' %}{{ play_row(d) }}{% else %}<template data-when-ready>{{ private_cover(d) }}{{ play_row(d) }}</template>{% endif %}</div></div>
+</article>{% endfor %}</section>
+{% elif not library and works %}<div class="work-grid{% if works|length==1 %} single-work{% endif %}">{% for w in works %}<article class="work-tile"><a class="work-card" href="/gallery/{{ w.id }}"><div class="work-cover"><i class="empty-slides" aria-hidden="true"></i><img data-cover src="/gallery/{{ w.id }}/cover" alt="" loading="lazy" decoding="async"></div><div class="work-description"><div>{% if works|length==1 %}<span class="work-type">公开演示文稿</span>{% endif %}<h2>{{ w.title }}</h2><small>{{ w.pages }} 页 · {{ w.created_at|shortdate }} · {{ '含演讲稿' if w.has_notes else '仅正文' }}</small><span class="work-preview-link">逐页预览 <span aria-hidden="true">↗</span></span></div><i class="work-arrow" aria-hidden="true">↗</i></div></a>{{ public_actions(w) }}</article>{% endfor %}</div>
+{% else %}<div class="empty workspace-empty"><i class="empty-slides" aria-hidden="true"></i>
+  {% if q or library and status_filter!='all' or current_page>1 %}<div><h2>没有匹配的结果</h2><p>试试其他关键词{% if library %}或文件状态{% endif %}。</p><a class="secondary" href="{{ request.url.path }}">查看全部</a></div>
+  {% elif library %}<div><h2>上传第一份演示文稿</h2><p>支持 PPTX、PPT 和 PDF。上传后即可预览讲稿，连接手机放映。</p><button class="primary" data-open="upload">选择文件</button></div>
+  {% else %}<div><h2>暂无公开作品</h2><p>通过审核的演示作品将出现在这里。</p></div>{% endif %}
+</div>{% endif %}
+{{ pager(current_page,has_more) }}
+{% if library %}</div>{% endif %}{% endif %}</div>
+
+{% elif view=='deck' %}
+<div class="workspace-detail">
+<div class="detail-trail"><a class="back" href="/library">‹ 文件库</a>{{ badge(deck.status,true) }}</div>
+<section class="page-head">
+  <div><h1>{{ deck.title }}</h1><p>{{ deck.ext|upper }} · {{ deck.size|filesize }}{% if slides %} · 共 {{ slides|length }} 页{% if visible|length < slides|length %}（放映 {{ visible|length }} 页）{% endif %}{% endif %} · {{ deck.created_at|localtime }}</p></div>
+  <div class="action-bar">
+    {% if deck.status=='ready' %}
+      <button class="primary" data-room="{{ deck.id }}">开始放映</button>
+      {% if visible %}{{ practice_button(deck,'library','secondary','开始练习') }}{% endif %}
+      <a class="secondary" href="/history/{{ deck.id }}">放映记录</a>
+    {% endif %}
+    <details class="more-menu"><summary class="secondary">文件操作 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
+      <div>
+        <a href="/api/decks/{{ deck.id }}/original">下载原件</a>
+        {% if deck.status=='ready' %}{% if instance.windows_packages() %}<a href="/api/decks/{{ deck.id }}/offline-package">下载离线放映包</a>{% endif %}
+        <button data-open="record-import">导入离线记录</button>{% endif %}
+        <button data-open="upload">上传新版本</button><button data-open="rename">重命名</button>
+        {{ action('删除文件','/api/decks/'~deck.id,'DELETE','删除此文件、公开预览与场次资料？','menu-button danger') }}
+      </div>
+    </details>
+  </div>
+</section>
+{% if resume %}<div class="detail-resume"><span>上次放映至第 {{ resume.position }} / {{ resume.total }} 页{% if resume.long_run %}，计时未暂停{% endif %}</span><a data-resume href="/show/{{ resume.id }}?resume=1">继续放映 <span aria-hidden="true">→</span></a></div>{% endif %}
+{{ upload_dialog(deck.id) }}{% if deck.status=='ready' %}{{ record_dialog() }}{% endif %}<dialog id="rename" aria-labelledby="rename-title"><form class="stack" data-json="/api/decks/{{ deck.id }}/rename"><h2 id="rename-title">重命名</h2><label>文件标题<input name="title" value="{{ deck.title }}" maxlength="180" required></label>{{ feedback() }}<div class="dialog-actions"><button type="button" data-close class="secondary">取消</button><button class="primary">保存</button></div></form></dialog>
+{% if versions|length>1 %}<details class="versions"><summary>全部 {{ versions|length }} 个版本</summary>{% for v in versions %}<p><a href="/decks/{{ v.id }}">{{ v.created_at|localtime }}</a> · {{ states[v.status] }}{% if v.id==deck.id %} · 当前版本{% endif %}</p>{% endfor %}</details>{% endif %}
+{% if deck.status in ['queued','processing'] %}<section class="panel" data-poll="/api/decks/{{ deck.id }}/status"><h2 data-poll-label>{{ states[deck.status] }}</h2><p class="muted">处理完成后会自动显示预览，你也可以先离开此页。</p></section>
+{% elif deck.status=='failed' %}<section class="panel"><h2>文件处理失败</h2><p>{{ deck.error or '请重试，或上传另存为 PPTX 的副本。' }}</p>{{ action('重试转换','/api/decks/'~deck.id~'/retry') }}</section>
+{% else %}<div class="deck-layout"><section><h2 class="section-title">文件预览</h2>{{ viewer(slides|length,'/api/decks/'~deck.id~'/preview/',entries=slides) }}</section>
+{% if instance.gallery() %}<aside class="panel publication">
+  <div class="publication-summary">
+    <div><h2>公共作品</h2>{% if pub %}{{ badge(pub.state) }}{% endif %}</div>
+    {% if pub %}
+    <p>{{ pub.pages }} 页正文 · {{ '含演讲稿备注' if pub.has_notes else '不含演讲稿备注' }}。如需更改备注公开范围，请撤回后重新提交。</p>
+    {% if pub.reason %}<p class="review-reason">{{ pub.reason }}</p>{% endif %}
+    {% else %}
+    <p>可公开 {{ visible|length }} 页正文{% if note_count %}，提交前可选择是否公开演讲稿备注{% endif %}。原件、隐藏页和场次批注仅自己可见。</p>
+    {% endif %}
+  </div>
+  {% if pub %}
+  <div class="publication-actions">
+    <a class="secondary" href="/gallery/{{ pub.id }}">查看公开版</a>
+    {{ action('撤回公开版','/api/decks/'~deck.id~'/withdraw',confirm='撤回后，访客将无法浏览此公开版。已下载的副本不受影响。',cls='quiet danger') }}
+  </div>
+  {% else %}
+  <button class="secondary" data-open="public-preview" {% if not visible %}disabled{% endif %}>预览并提交</button>
+<dialog id="public-preview" class="wide" aria-labelledby="public-title">
+  <form data-json="/api/decks/{{ deck.id }}/publish" autocomplete="off">
+    <div class="section-line"><h2 id="public-title">公开版预览</h2><button type="button" class="icon-btn" data-close aria-label="关闭">×</button></div>
+    {% if note_count %}
+    <label class="share-notes"><input type="checkbox" name="include_notes" aria-describedby="notes-scope">
+      <span>同时公开演讲稿备注<small id="notes-scope">共 {{ note_count }} 页有备注。勾选后，访客可逐页查看，登录用户下载的 PPT 也会包含这些备注。</small></span>
+    </label>
+    {% else %}<p class="muted">可见页中没有演讲稿备注，仅提交正文。</p>{% endif %}
+    {{ viewer(visible|length,'/api/decks/'~deck.id~'/preview/',entries=visible,deferred=true) }}
+    {{ feedback() }}
+    <div class="dialog-actions"><button type="button" class="secondary" data-close>取消</button><button type="submit" class="primary">提交正文审核</button></div>
+  </form>
+</dialog>{% endif %}</aside>{% endif %}</div>{% endif %}</div>
+
+{% elif view=='work' %}
+<div class="workspace-detail workspace-work">
+<a class="back" href="/gallery">‹ 公共作品</a><section class="page-head"><div><h1>{{ work.title }}</h1><p>{{ work.pages }} 页 · {{ '含演讲稿备注' if entries else '仅含正文' }}{% if work.state=='approved' and not work.owner_disabled %} · 支持手机遥控，批注与计时不保存。{% endif %}</p></div>{% if work.state=='approved' and not work.owner_disabled %}{{ public_actions(work) }}{% else %}{{ badge(work.state) }}{% endif %}</section>
+<div class="public-viewer">{{ viewer(work.pages,'/gallery/'~work.id~'/pages/','.png',entries=entries,thumbnails=thumbnails) }}</div></div>
+
+{% elif view=='admin' %}
+<div class="admin-workspace{% if section=='users' %} user-directory{% endif %}">
+<section class="page-head">
+  <h1>{{ '平台概览' if section=='overview' else '用户管理' if section=='users' else '管理后台' }}</h1>
+  <div class="inline"><a class="secondary" href="/app/connect">手机连接码</a><a class="secondary ov-rooms-link" href="/admin/rooms">实时放映</a>
+    {% if section=='users' %}<button class="primary" data-open="new-user"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>创建账号</button>{% endif %}
+  </div>
+</section>
+<nav class="admin-tabs" aria-label="管理区域">{% for k,title in [('overview','平台概览'),('reviews','作品审核'),('users','用户'),('audit','登录记录'),('integrations','开放平台')] if k!='reviews' or instance.gallery() %}<a href="/admin?section={{ k }}" {% if section==k %}aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}</nav>
+{% if section=='integrations' %}
+{% include 'integration_admin.html' %}
+{% elif section=='overview' %}
+{% include 'admin_overview.html' %}
+<h2 class="section-title">内容与任务</h2><div class="stat-grid">{% for key,label in [('users','注册用户'),('decks','演示文件'),('pending','待审核作品'),('queue','转换队列'),('failed','转换失败'),('mail','待发邮件')] if (key!='pending' or instance.gallery()) and (key!='mail' or instance.mail()) %}<div><small>{{ label }}</small><strong data-count="{{ key }}">{{ stats[key] }}</strong></div>{% endfor %}</div>
+<div class="capacity" data-storage><span>站点容量</span><progress hidden aria-label="已用站点容量"></progress><strong>正在核算…</strong><small></small></div>
+<p class="notice" data-storage-warning hidden>站点容量已达 90%，预算用完后将暂停上传。</p>
+{% if failures %}<section class="panel"><h2>近期转换失败</h2>{% for f in failures %}<div class="audit-item"><strong>{{ f.title }}</strong><small>{{ f.email }}</small><p>{{ f.error }}</p></div>{% endfor %}</section>{% endif %}
+{% elif section=='reviews' %}
+<div class="section-line"><h2>作品审核</h2><form class="inline" method="get"><input type="hidden" name="section" value="reviews"><label class="sr" for="review-state">作品状态</label><select id="review-state" name="state">{% for k,title in [('pending','待审核'),('approved','已上架'),('rejected','已退回'),('removed','已下架'),('all','全部状态')] %}<option value="{{ k }}" {% if state==k %}selected{% endif %}>{{ title }}</option>{% endfor %}</select><button class="secondary">筛选</button></form></div>
+<div class="panel">{% for p in reviews %}<article class="review-row"><div><a href="/gallery/{{ p.id }}">{{ p.title }}</a><small>{{ p.email }} · {{ p.pages }} 页 · {{ '含演讲稿备注' if p.has_notes else '仅正文' }}</small></div>{{ badge(p.state) }}{% if p.state in ['pending','approved'] %}<form data-json="/api/admin/review/{{ p.id }}" class="review-form"><input name="reason" aria-label="处理说明" maxlength="300" placeholder="处理说明（选填）">{% if p.state=='pending' %}<button class="secondary" name="action" value="approve">批准上架</button><button class="quiet" name="action" value="reject">退回</button>{% else %}<button class="quiet danger" name="action" value="remove">下架</button>{% endif %}{{ feedback() }}</form>{% endif %}</article>{% else %}<p class="muted">当前状态没有作品。</p>{% endfor %}</div>
+{{ pager(review_page,more_reviews,'review_page') }}
+{% elif section=='users' %}
+{% include 'admin_users.html' %}
+{% elif section=='audit' %}
+<h2 class="section-title">登录记录</h2><form class="audit-filters"><input type="hidden" name="section" value="audit"><label>账号、IP 或地域<input type="search" name="audit_q" value="{{ audit_q }}"></label><label>结果<select name="login"><option value="">全部</option><option value="1" {% if login_result=='1' %}selected{% endif %}>成功</option><option value="0" {% if login_result=='0' %}selected{% endif %}>失败</option></select></label><label>开始日期<input type="date" name="start" value="{{ start }}"></label><label>结束日期<input type="date" name="end" value="{{ end }}"></label><button class="secondary">筛选</button></form>
+<div class="table-scroll" tabindex="0" aria-label="登录记录表，可横向滚动"><table><thead><tr><th>时间（北京时间）</th><th>账号</th><th>结果</th><th>IP</th><th>地域</th></tr></thead><tbody>{% for l in logs %}<tr><td>{{ l.at|localtime }}</td><td>{{ l.email }}</td><td>{{ '成功' if l.ok else '失败' }}</td><td>{{ l.ip }}</td><td>{{ l.region }}</td></tr>{% else %}<tr><td colspan="5">暂无匹配记录。</td></tr>{% endfor %}</tbody></table></div>{{ pager(audit_page,more_logs,'audit_page') }}
+{% endif %}</div>{% endif %}
+</main>
+<footer class="site-attribution"><span>{{ instance.NAME }}{% if instance.NAME != '幕间' %} · 基于幕间{% endif %}</span>
+<a href="/app/connect">手机连接码</a><a href="/about">关于幕间</a></footer>
+{% if view in ['work','gallery'] %}
+<dialog id="download-login" aria-labelledby="download-heading" aria-describedby="download-hint">
+  <h2 id="download-heading">请登录</h2>
+  <p id="download-hint" class="muted">登录后即可下载公开版 PPT。你也可以直接放映，用手机扫码遥控。</p>
+  <div class="dialog-actions"><button class="secondary" data-close>继续浏览</button><a class="primary" href="/login" autofocus>去登录</a></div>
+</dialog>
+{% endif %}
+<dialog id="confirm-action" aria-labelledby="confirm-title"><h2 id="confirm-title">确认操作</h2><p data-confirm-message></p><div class="dialog-actions"><button class="secondary" data-close autofocus>取消</button><button class="primary" data-confirm-accept>确认</button></div></dialog>
+{% if view in ['library','gallery','work','deck','guide'] %}{% include 'practice.html' %}{% endif %}
+<div id="toast" role="status" aria-live="polite" hidden></div></body></html>

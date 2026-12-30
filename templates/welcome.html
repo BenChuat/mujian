@@ -1,0 +1,29 @@
+<div class="welcome-grid">
+  <section class="workspace-hero" aria-labelledby="receive-title">
+    <div class="workspace-hero-copy">
+      <h2 id="receive-title">手机选稿<span>，</span>电脑放映</h2>
+      <p>输入手机上的 8 位放映码，无需登录。</p>
+      <div class="welcome-actions">
+        <a class="primary" href="/tv">{{ symbol('screen') }}接收放映{{ symbol('arrow',18) }}</a>
+        <a class="welcome-guide" href="/guide">{{ symbol('book',18) }}使用指南</a>
+      </div>
+    </div>
+  </section>
+  <section class="phone-invite" aria-labelledby="phone-title">
+    <div class="phone-copy">
+      <h2 id="phone-title">幕间手机控制器</h2>
+      <p>看讲稿、翻页、同步批注</p>
+      <div class="phone-actions">
+        {% if package and not native_controller and not apple_mobile %}
+          <a class="primary" href="/app">{{ symbol('download',18) }}下载 Android 版</a>
+          <a href="/mobile">网页版遥控 {{ symbol('external',14) }}</a>
+        {% else %}
+          <a class="primary" href="/mobile">{{ symbol('phone',18) }}{{ '回到遥控' if native_controller else '打开网页版' }}</a>
+          <a href="/app">{{ '了解手机版' if not package or native_controller else '下载 Android 版' }} {{ symbol('arrow',15) }}</a>
+        {% endif %}
+      </div>
+    </div>
+    {{ qr() }}
+    <div class="pocket-art" aria-hidden="true"><i></i><b></b><span>{{ symbol('arrow',20) }}</span></div>
+  </section>
+</div>

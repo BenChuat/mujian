@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <title>山谷里的回声</title>
+  <path fill="#243958" d="M0 0h1280v720H0z"/>
+  <circle fill="#ffdc9d" cx="973" cy="405" r="186"/>
+  <path fill="#677e9f" d="M572 720 798 294 934 500 1132 306 1280 540V720Z"/>
+  <path fill="#425e82" d="M587 720 828 445 978 542 1280 235V720Z"/>
+  <path fill="#172e46" d="M410 720Q641 680 814 540L956 594 1280 446V720Z"/>
+  <path fill="#ffd496" d="M1087 720q-42-25-179-49t23-65q90-20 33-30 113 6-6 38t64 38q137 20 180 68"/>
+  <path d="M894 134q48 31 0 62m32-90q86 59 0 116m33-142q133 85 0 170" stroke="#ffdc9d" opacity=".85" fill="none" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#ffdc9d" font-family="system-ui, sans-serif">
+    <text x="89" y="112" font-size="24" letter-spacing="6">自然手记　/　FIELD NOTES</text>
+    <text x="80" y="357" font-size="90" font-weight="700">山谷里的回声</text>
+    <text x="90" y="446" font-size="36" fill="#f7eedb">你想带走哪一种声音？</text>
+    <text x="89" y="636" font-size="25" letter-spacing="4">03 / 03</text>
+  </g>
+</svg>
