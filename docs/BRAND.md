@@ -13,4 +13,4 @@
 
 > 基于幕间 Mujian，由 benchuat 发起，来源 https://ppt.benchuat.cn:9696/
 
-项目名称、商标、图标及其相关品牌权益独立于软件使用许可。仅引用上述来源不代表获得商业许可。详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。
+项目名称、商标、图标及其相关品牌权益独立于软件使用许可。仅引用上述来源不代表获得商业许可。详见 [LICENSE](../LICENSE) 和 [NOTICE](../src/NOTICE)。

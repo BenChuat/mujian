@@ -4,7 +4,7 @@
 
 服务端 **1.0.0-beta.1** · SDK **v1**
 
-[免登录试讲](https://ppt.benchuat.cn:9696/guide#practice-guide) · [快速部署](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/standalone/README.md) · [接入已有平台](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/sdk/README.md) · [English](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/README.en.md)
+[免登录试讲](https://ppt.benchuat.cn:9696/guide#practice-guide) · [Android 官网下载](https://ppt.benchuat.cn:9696/app) · [快速部署](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/standalone/README.md) · [接入已有平台](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/sdk/README.md) · [English](https://github.com/BenChuat/mujian/blob/main/docs/README.en.md)
 
 ## 选择下载
 
@@ -16,7 +16,7 @@
 | 在已有网站里加入放映 | [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-sdk-v1.zip) · Python、浏览器助手、OpenAPI 和示例 |
 | 在自建站开启 Windows 离线导出 | [Windows x64 运行时模板](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/windows-x64.zip) · 供站点使用，不含演示内容 |
 
-Android 仅通过幕间官网和 App 内「检查更新」发布新版本。下方附件中的 Android 2.1.0 及其分发包为本次发行存档，后续不再随 GitHub Release 更新。
+Android 安装和更新统一使用幕间官网，已安装的用户可以在「我的 → 检查更新」获取新版。Beta 1 附件中的 Android 2.1.0 及其分发包仅作版本存档。
 
 下载 GitHub 附件后用 [SHA256SUMS](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS) 核对相应附件的 SHA-256。下载整套发行附件后，可在 Linux 上运行 `sha256sum -c SHA256SUMS`。清单仅覆盖本次上传的附件。官网下载的 APK 请按下载页显示的 SHA-256 校验。
 

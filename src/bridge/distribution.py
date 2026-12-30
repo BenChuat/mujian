@@ -11,10 +11,10 @@ SDK = (
 )
 
 
-def pack(output, prefix, entries):
+def pack(output, prefix, entries, *, root=ROOT):
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for name, source in sorted(entries):
-            if source.is_symlink() or not source.is_file() or not source.resolve().is_relative_to(ROOT):
+            if source.is_symlink() or not source.is_file() or not source.resolve().is_relative_to(root):
                 raise ValueError(f"Invalid package entry: {name}")
             info = zipfile.ZipInfo(prefix + "/" + name, (2026, 1, 1, 0, 0, 0))
             info.external_attr = (0o100755 if name.endswith(".sh") else 0o100644) << 16

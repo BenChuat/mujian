@@ -1,8 +1,8 @@
 # 幕间 Android 2.1.0
 
-原生 Java 客户端。最低 Android 8.0（API 26），目标 API 36，正式包名 `cn.benchuat.mujian`，版本号 20100。由 **benchuat** 发起，来源为 [幕间官网](https://ppt.benchuat.cn:9696/)。使用条款见 [LICENSE](../LICENSE) 和 [NOTICE](../NOTICE)。
+原生 Java 客户端。最低 Android 8.0（API 26），目标 API 36，正式包名 `cn.benchuat.mujian`，版本号 20100。由 **benchuat** 发起，来源为 [幕间官网](https://ppt.benchuat.cn:9696/)。使用条款见 [LICENSE](../../LICENSE) 和 [NOTICE](../NOTICE)。
 
-<p align="center"><img src="../docs/images/android-servers.png" width="300" alt="Android 2.1 首次启动选择服务器"></p>
+<p align="center"><img src="../../docs/images/android-servers.png" width="300" alt="Android 2.1 首次启动选择服务器"></p>
 
 [从幕间官网下载最新版 Android APK](https://ppt.benchuat.cn:9696/app)。此文档描述本版源码。官网与 App 内「我的 → 检查更新」共用同一份版本清单。
 
@@ -32,7 +32,7 @@
 
 ## 从源码构建
 
-需要 Linux、JDK 17、Android SDK Platform 36、Build Tools 36.0.0、平台工具、Python 3、curl、zip 和 sha256sum。以下命令从仓库根目录运行。将 SDK 路径替换为实际安装位置。签名目录与下载缓存应在仓库外单独保管。
+需要 Linux、JDK 17、Android SDK Platform 36、Build Tools 36.0.0、平台工具、Python 3、curl、zip 和 sha256sum。以下命令在含 `compose.yaml` 的目录运行。使用 Git 克隆时先执行 `cd src`。将 SDK 路径替换为实际安装位置。签名目录与下载缓存应在仓库外单独保管。
 
 ```sh
 umask 077

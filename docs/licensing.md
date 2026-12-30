@@ -15,11 +15,11 @@
 
 ## 发布修改版前
 
-1. 提供可直接获取的同版源码，含构建、安装、接口、依赖和无密钥示例配置。保留 [NOTICE](../NOTICE) 及第三方声明，将具体源码链接写入关于页。
+1. 提供可直接获取的同版源码，含构建、安装、接口、依赖和无密钥示例配置。保留 [NOTICE](../src/NOTICE) 及第三方声明，将具体源码链接写入关于页。
 2. 保留上游来源，并标明自己的项目名、改动和版本。不要公开真实数据、密钥、内部配置或第三方限制再分发的资料。
-3. 软件使用自定义非商业源码许可。原创说明文档、示例讲稿、示例演示材料按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 共享。品牌另见 [BRAND](../BRAND.md)。你的演示文稿和演讲稿归相应权利人。
+3. 软件使用自定义非商业源码许可。原创说明文档、示例讲稿、示例演示材料按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 共享。品牌另见 [BRAND](BRAND.md)。你的演示文稿和演讲稿归相应权利人。
 4. 由于限制商业使用，本项目不符合 [OSI 开源定义第 6 条](https://opensource.org/osd) 的要求。请称为「非商业源码开放」或「source-available」，不要宣称采用 OSI 认可的开源许可。
 
 ## 给维护者
 
-公开仓库接收贡献时，另行商业授权需要明确的权利依据。合并前按 [贡献协议](../CONTRIBUTOR_AGREEMENT.md) 收取明确确认，保存授权链和版本。涉及单位、委托、共同开发或第三方项目时，应核对实际权属，不能仅凭署名推定有权更改其许可。相关规则可查阅 [GitHub 服务条款 D.6](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#6-contributions-under-repository-license) 和[《计算机软件保护条例》第 9 至 13 条](https://ipc.court.gov.cn/zh-cn/news/view-6245.html)。
+公开仓库接收贡献时，另行商业授权需要明确的权利依据。合并前按 [贡献协议](CONTRIBUTOR_AGREEMENT.md) 收取明确确认，保存授权链和版本。涉及单位、委托、共同开发或第三方项目时，应核对实际权属，不能仅凭署名推定有权更改其许可。相关规则可查阅 [GitHub 服务条款 D.6](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#6-contributions-under-repository-license) 和[《计算机软件保护条例》第 9 至 13 条](https://ipc.court.gov.cn/zh-cn/news/view-6245.html)。

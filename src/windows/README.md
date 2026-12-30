@@ -6,7 +6,7 @@
 
 ## 构建模板
 
-从仓库根目录在支持 Linux 容器的主机执行以下命令。
+在支持 Linux 容器的主机上，从仓库根目录执行 `cd src`，然后运行以下命令。
 
 ```sh
 sh windows/build.sh
@@ -22,4 +22,4 @@ sh windows/build.sh
 2. 手机和电脑应能互相访问。访客网络隔离或有线网络与 Wi-Fi 分段时，需先调整网络。网页没有自动开启个人热点的权限。
 3. 确认退出时可丢弃记录，保存后可在原站同一文稿版本导入。不要在公共电脑留下解压目录、导出文件或有效的连接信息。
 
-项目署名与使用条款见 [NOTICE](../NOTICE) 和 [LICENSE](../LICENSE)。保留 Windows 包内 Python、Go 和 wheel 的版权与许可。
+项目署名与使用条款见 [NOTICE](../NOTICE) 和 [LICENSE](../../LICENSE)。保留 Windows 包内 Python、Go 和 wheel 的版权与许可。

@@ -8,11 +8,13 @@ import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from bridge.distribution import ROOT, NOTICES, pack
+from bridge.distribution import ROOT as PROJECT, NOTICES, pack
 from siteinfo import VERSION
 from standalone import bundle
 
-INVENTORY = ROOT / "tools/source-files.txt"
+# The source archive follows the repository layout. Runtime bundles stay flat.
+ROOT = PROJECT.parent
+INVENTORY = PROJECT / "tools/source-files.txt"
 # A second line of defense. Only named paths from the reviewed list are ever read.
 PRIVATE = {
     ".git",".private",".venv","__pycache__","dist","build","node_modules","secrets",
@@ -43,10 +45,10 @@ def inspect_path(name):
     path=PurePosixPath(name)
     if (not path.parts or path.is_absolute() or path.as_posix()!=name or "\\" in name or ":" in name
             or any(v in ("..",".") or v.lower() in PRIVATE for v in path.parts)
-            or any(v.startswith(".env") and name!=".env.example" for v in path.parts)
+            or any(v.startswith(".env") and name!="src/.env.example" for v in path.parts)
             or any(v.endswith((" ",".")) for v in path.parts)
             or path.suffix.lower() in FORBIDDEN or
-            (path.parts[0] in {"geoip","packages"} and path.name!="README.md")):
+            (any(v in {"geoip","packages"} for v in path.parts) and path.name!="README.md")):
         raise ValueError("Review excluded path "+name)
     candidate=ROOT/name
     if (not candidate.is_file() or candidate.resolve()!=candidate
@@ -65,16 +67,23 @@ def sources(check_git=True):
     manifest=[n for n in INVENTORY.read_text(encoding="utf-8").splitlines() if n and not n.startswith("#")]
     if len(set(n.casefold() for n in manifest))!=len(manifest) or manifest!=sorted(manifest):
         raise ValueError("Source inventory must be sorted and unique")
-    needed=set((*NOTICES,"README.md","README.en.md","tools/source-files.txt","tools/release.py","SECURITY.md",
-                "CONTRIBUTING.md","CONTRIBUTOR_AGREEMENT.md","BRAND.md","docs/licensing.md","docs/releasing.md",
-                "docs/release-notes.md","android/build.sh","android/AndroidManifest.xml","android/resources.py",
-                "android/test-address.sh","android/verify_native.py","android/publish.py","android/whats-new.txt",
-                "windows/build.sh","windows/build.py","windows/runtime.lock.json","android/src/SiteAddress.java"))
+    needed = {
+        "LICENSE", "README.md", "CITATION.cff", ".github/SECURITY.md", ".github/CONTRIBUTING.md",
+        "docs/README.md", "docs/README.en.md", "docs/CONTRIBUTOR_AGREEMENT.md", "docs/BRAND.md",
+        "docs/licensing.md", "docs/releasing.md", "docs/release-notes.md",
+        "src/README.md", "src/tools/source-files.txt", "src/tools/release.py",
+        "src/android/build.sh", "src/android/AndroidManifest.xml", "src/android/resources.py",
+        "src/android/test-address.sh", "src/android/verify_native.py", "src/android/publish.py",
+        "src/android/whats-new.txt", "src/android/src/SiteAddress.java",
+        "src/windows/build.sh", "src/windows/build.py", "src/windows/runtime.lock.json",
+    }
     needed.update(f.relative_to(ROOT).as_posix() for _,f in bundle.files())
     if needed-set(manifest):
         raise ValueError("Missing release inputs: "+", ".join(sorted(needed-set(manifest))))
+    if (ROOT / "LICENSE").read_text(encoding="utf-8") != (PROJECT / "LICENSE").read_text(encoding="utf-8"):
+        raise ValueError("Synchronize the repository and runtime licenses")
     for filename in ("LICENSE", "NOTICE"):
-        if (ROOT / filename).read_bytes() != (ROOT / "sdk/python" / filename).read_bytes():
+        if (PROJECT / filename).read_bytes() != (PROJECT / "sdk/python" / filename).read_bytes():
             raise ValueError(f"Synchronize sdk/python/{filename} with the project before distribution")
     if check_git and (ROOT/".git").exists():
         raw=subprocess.check_output(["git","ls-files","-z"],cwd=ROOT)
@@ -107,7 +116,7 @@ def add_windows(template,dest):
         raise ValueError("Never distribute a private deck package")
     with ZipFile(template) as package:
         for name in NOTICES:
-            if package.read(name)!=(ROOT/name).read_bytes():
+            if package.read(name)!=(PROJECT/name).read_bytes():
                 raise ValueError("Stale runtime notices")
     shutil.copyfile(template,dest/"windows-x64.zip")
 
@@ -115,7 +124,7 @@ def add_windows(template,dest):
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--check",action="store_true",help="Check source inputs without creating archives")
-    cli.add_argument("--out",type=Path,default=ROOT/"dist")
+    cli.add_argument("--out",type=Path,default=PROJECT/"dist")
     cli.add_argument("--windows",type=Path,help="Newly built empty Windows runtime ZIP")
     opt=cli.parse_args()
     entries=sources()
@@ -129,7 +138,7 @@ def main():
     with TemporaryDirectory(dir=output.parent,prefix=".mujian-staging-") as base:
         target=Path(base)
         bundle.build(target)
-        pack(target/f"mujian-source-{VERSION}.zip","mujian",entries)
+        pack(target/f"mujian-source-{VERSION}.zip","mujian",entries,root=ROOT)
         if opt.windows:
             add_windows(opt.windows,target)
         shutil.copyfile(ROOT/"docs/release-notes.md",target/"RELEASE_NOTES.md")

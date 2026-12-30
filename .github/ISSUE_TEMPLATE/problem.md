@@ -3,7 +3,7 @@ name: 功能异常
 about: 用合成内容描述可以复现的问题
 ---
 
-涉及安全风险或隐私泄露请按 SECURITY.md 私下报告。
+涉及安全风险或隐私泄露请按[安全反馈指南](https://github.com/BenChuat/mujian/security/policy)私下报告。
 
 ### 环境
 

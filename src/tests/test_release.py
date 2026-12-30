@@ -22,14 +22,14 @@ class DistributionTests(unittest.TestCase):
         for name in sorted(published):
             if not name.endswith(".md"):
                 continue
-            path = ROOT / name
+            path = release.ROOT / name
             text = path.read_text(encoding="utf-8")
             targets = re.findall(r'\]\(([^ )\n]+)', text)
             targets.extend(re.findall(r'<(?:a|img|source)\b[^>]*?\s(?:href|src|srcset)="([^"\n]+)"', text))
             for target in targets:
                 if target.startswith(("http://", "https://", "mailto:", "#")):
                     continue
-                file = (path.parent / target.split("#")[0]).resolve().relative_to(ROOT).as_posix()
+                file = (path.parent / target.split("#")[0]).resolve().relative_to(release.ROOT).as_posix()
                 self.assertTrue(file in published or any(x.startswith(file + "/") for x in published),
                                 f"Missing source link in {name}: {target}")
 
@@ -39,22 +39,35 @@ class DistributionTests(unittest.TestCase):
             f"mujian-source-{version}.zip", f"mujian-selfhost-{version}.zip",
             "mujian-sdk-v1.zip", "windows-x64.zip", "SHA256SUMS",
         }
-        for name in ("README.md", "README.en.md", "docs/release-notes.md"):
+        for name in ("README.md", "docs/README.en.md", "docs/release-notes.md"):
             with self.subTest(name=name):
-                text = (ROOT / name).read_text(encoding="utf-8")
+                text = (release.ROOT / name).read_text(encoding="utf-8")
                 links = re.findall(r'/releases/download/([^/]+)/([^"\s)]+)', text)
                 self.assertEqual(set(links), {("v" + version, f) for f in expected})
 
     def test_android_install_links_always_open_the_official_download_page(self):
         page = "https://ppt.benchuat.cn:9696/app"
-        for name in ("README.md", "README.en.md", "docs/release-notes.md",
-                     "android/README.md", "standalone/README.md", "packages/README.md"):
+        for name in ("README.md", "docs/README.en.md", "docs/release-notes.md",
+                     "src/android/README.md", "src/standalone/README.md", "src/packages/README.md"):
             with self.subTest(name=name):
-                text = (ROOT / name).read_text(encoding="utf-8")
+                text = (release.ROOT / name).read_text(encoding="utf-8")
                 self.assertIn(f"]({page})", text)
-                if name in ("README.md", "README.en.md"):
+                if name in ("README.md", "docs/README.en.md"):
                     self.assertIn(f'href="{page}"', text)
                 self.assertNotRegex(text, r'(?i)https?://[^\s)"]+(?:\.apk|/android\b|/mujian-android-[\d.]+\.zip)')
+
+    def test_source_archive_preserves_the_project_and_excludes_android_binaries(self):
+        entries = release.sources(check_git=False)
+        stream = io.BytesIO()
+        pack(stream, "mujian", entries, root=release.ROOT)
+        with ZipFile(stream) as archive:
+            names = set(archive.namelist())
+            for name in ("README.md", "docs/README.en.md", "LICENSE", "src/compose.yaml",
+                         "src/standalone/setup.sh", "src/android/build.sh", "src/tools/source-files.txt"):
+                self.assertIn("mujian/" + name, names)
+            self.assertFalse(any(name.endswith((".apk", ".aab")) for name in names))
+            self.assertEqual(archive.read("mujian/LICENSE").splitlines(),
+                             archive.read("mujian/src/LICENSE").splitlines())
 
     def test_practice_images_can_be_generated_without_local_presentations(self):
         png = runpy.run_path(str(ROOT / "tests/diagnostics/practice_fixture.py"))["png"]
@@ -95,7 +108,8 @@ class DistributionTests(unittest.TestCase):
             root=Path(td)
             for candidate in ("../other.py","/abs/path","android/out/app.apk","secrets/key","work/user.json",
                               ".env","private.p12","docs/slides.pptx","packages/extra.md","customer.sqlite3",
-                              "geoip/addresses.xdb","logs/test.log","x/y/../z.py","runtime/other.txt"):
+                              "geoip/addresses.xdb","src/geoip/addresses.xdb","src/packages/private.json",
+                              "src/.env", "src/.env.local", "logs/test.log","x/y/../z.py","runtime/other.txt"):
                 with self.subTest(candidate=candidate),self.assertRaises(ValueError):
                     release.inspect_path(candidate)
             (root/"valid.py").write_text("print(42)")
