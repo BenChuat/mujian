@@ -13,7 +13,7 @@ x-common: &common
 services:
   web:
     <<: *common
-    image: ${MUJIAN_IMAGE_PREFIX:-local/}mujian-web:${MUJIAN_TAG:-1.0.0-beta.1}
+    image: ${MUJIAN_IMAGE_PREFIX:-local/}mujian-web:${MUJIAN_TAG:-1.0.0-beta.2}
     build: {context: ., dockerfile: standalone/Web.Dockerfile}
     ports: ["${LISTEN_ADDR:-127.0.0.1}:${HTTP_PORT:-18280}:8000"]
     environment:
@@ -36,7 +36,7 @@ services:
       retries: 4
   queue:
     <<: *common
-    image: ${MUJIAN_IMAGE_PREFIX:-local/}mujian-web:${MUJIAN_TAG:-1.0.0-beta.1}
+    image: ${MUJIAN_IMAGE_PREFIX:-local/}mujian-web:${MUJIAN_TAG:-1.0.0-beta.2}
     command: [python, -m, standalone.launch, queue]
     network_mode: none
     depends_on:
@@ -49,7 +49,7 @@ services:
     cpu_shares: 256
   converter:
     <<: *common
-    image: ${MUJIAN_IMAGE_PREFIX:-local/}mujian-converter:${MUJIAN_TAG:-1.0.0-beta.1}
+    image: ${MUJIAN_IMAGE_PREFIX:-local/}mujian-converter:${MUJIAN_TAG:-1.0.0-beta.2}
     build: {context: ., dockerfile: standalone/Converter.Dockerfile}
     network_mode: none
     depends_on:

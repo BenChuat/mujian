@@ -207,7 +207,7 @@ python tests/diagnostics/prepared_browser.py
 docker run --rm -i --network none --read-only --user 10001:10001 \
     --tmpfs /tmp:size=512m,mode=1777 --memory 1350m --cpus 1 --pids-limit 96 \
     --cap-drop ALL --security-opt no-new-privileges -e PYTHONPATH=/app \
-    local/mujian-converter:1.0.0-beta.1 python -B - < tests/diagnostics/equation_previews.py
+    local/mujian-converter:1.0.0-beta.2 python -B - < tests/diagnostics/equation_previews.py
 ```
 
 测试覆盖静态和含动画的文件、图片填充和组合中的图片、普通文本、原生分式、隐藏页、动画目标、失效引用与外链过滤。它还检查转换后的实际像素和清单，确认原件未变，静态文件仍可去重。数学组件需与镜像中的 LibreOffice 核心版本一致。

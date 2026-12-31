@@ -53,12 +53,13 @@
 
 ## 把幕间部署到自己的 NAS
 
-**要使用双文件放映、排练对比和节奏计划，请部署 [main 分支源码](https://github.com/BenChuat/mujian/archive/refs/heads/main.zip)。** Beta 1 的历史自托管包不含这三项更新。解压或克隆后，在仓库根目录执行以下命令。需要支持 Linux 容器的 Docker Engine 25+ 和 Compose v2.24+，首次构建需要联网。
+下载 [Beta 2 自托管 ZIP](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-selfhost-1.0.0-beta.2.zip)，解压后进入含 `compose.yaml` 的目录。使用完整源码或 Git 克隆时先执行 `cd src`。需要支持 Linux 容器的 Docker Engine 25+ 和 Compose v2.24+，首次构建需要联网。
 
 ```sh
-cd src
 sh standalone/setup.sh
 ```
+
+从 Beta 1 升级时，先[备份并核对项目名与数据卷](src/standalone/README.md#从-beta-1-升级)，再启动新版。
 
 1. 打开[本机安装页](http://127.0.0.1:18280/setup)，输入终端显示的一次性安装码，设置站名、网址、管理员邮箱和密码。
 2. 在 NAS 上配置可信 HTTPS 域名和支持 WebSocket 的反向代理，转发到本机 `18280` 端口。手机使用站点域名访问。
@@ -88,16 +89,15 @@ sh standalone/setup.sh
 
 ## 下载与版本
 
-最新功能在 **main** 分支。下方的 [Beta 1 发行说明](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1)和 [SHA-256 校验清单](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS)对应首发附件。
+**1.0 Beta 2** 已支持双文件放映、排练对比和演讲节奏提示。[查看更新说明](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.2) · [SHA-256 校验清单](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/SHA256SUMS)
 
 | 使用场景 | 下载 | 说明 |
 | --- | --- | --- |
 | 手机直接安装 | [最新版 Android APK](https://ppt.benchuat.cn:9696/app) | 官网下载，支持 Android 8.0 及以上 |
-| 最新源码与自托管 | [main 源码 ZIP](https://github.com/BenChuat/mujian/archive/refs/heads/main.zip) | 包含最新网页和 Android 源码，解压后进入 `src` 部署 |
-| 首发版部署 | [Beta 1 自托管 ZIP](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) | 解压后在含 `compose.yaml` 的目录直接运行安装脚本 |
-| 开发和修改 | [Beta 1 源码](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-source-1.0.0-beta.1.zip) | Web、转换、移动端、离线端、SDK、文档和测试 |
-| 其他平台接入 | [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-sdk-v1.zip) | Python、浏览器助手、OpenAPI 与可运行示例 |
-| 站点提供离线导出 | [Windows x64 模板](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/windows-x64.zip) | 供服务器生成个人离线包，模板本身不含文稿 |
+| NAS 或 Linux 部署 | [Beta 2 自托管 ZIP](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-selfhost-1.0.0-beta.2.zip) | 含服务端、转换器、Docker Compose 和安装向导 |
+| 开发和修改 | [Beta 2 完整源码](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-source-1.0.0-beta.2.zip) | Web、Android 2.2.0、离线端、SDK、文档和测试 |
+| 其他平台接入 | [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-sdk-v1.zip) | Python、浏览器助手、OpenAPI 与可运行示例 |
+| 站点提供离线导出 | [Windows x64 模板](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/windows-x64.zip) | 供服务器生成个人离线包，模板本身不含文稿 |
 
 Android 客户端单独更新，最新版以幕间官网为准。已安装的用户可在 App 内点「我的 → 检查更新」。GitHub 校验清单只适用于对应版本的发行附件。
 

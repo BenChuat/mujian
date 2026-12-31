@@ -2,7 +2,7 @@
 import os
 import re
 
-VERSION = "1.0.0-beta.1"
+VERSION = "1.0.0-beta.2"
 NAME = os.getenv("SITE_NAME", "幕间")
 ORIGIN = os.getenv("BASE_URL", "https://localhost").rstrip("/")
 OFFICIAL = "https://ppt.benchuat.cn:9696"

@@ -1,36 +1,41 @@
-# 幕间 Mujian · 1.0 Beta 1
+**幕间 1.0 Beta 2** 让你用 PDF 保留公式排版，用 PPTX 保留讲稿。试讲两遍就能看到哪一页多花了时间，正式演讲时还能在手机上看进度。
 
-**让大屏放映，把讲稿留在手上。** 用手机控制电脑浏览器里的 PPTX、PPT 和 PDF，或者用一台设备对着讲稿排练，找出最耗时的一页。
-
-服务端 **1.0.0-beta.1** · SDK **v1**
-
-[免登录试讲](https://ppt.benchuat.cn:9696/guide#practice-guide) · [Android 官网下载](https://ppt.benchuat.cn:9696/app) · [快速部署](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/standalone/README.md) · [接入已有平台](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/sdk/README.md) · [English](https://github.com/BenChuat/mujian/blob/main/docs/README.en.md)
+[免登录试讲](https://ppt.benchuat.cn:9696/guide#practice-guide) · [Android 官网下载](https://ppt.benchuat.cn:9696/app) · [从 Beta 1 升级](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.2/src/standalone/README.md#从-beta-1-升级) · [English](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.2/docs/README.en.md)
 
 ## 选择下载
 
-| 使用目的 | 下载入口 |
+| 使用场景 | 下载入口 |
 | --- | --- |
-| 在手机上安装控制器 | [官网下载最新版 Android APK](https://ppt.benchuat.cn:9696/app) · Android 8.0 及以上 |
-| 在 Linux 或 NAS 上自建站点 | [自托管 ZIP](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) · 含安装向导与 Compose |
-| 研究或二次开发 | [对应版本完整源码](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-source-1.0.0-beta.1.zip) · 含客户端、服务端和测试 |
-| 在已有网站里加入放映 | [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-sdk-v1.zip) · Python、浏览器助手、OpenAPI 和示例 |
-| 在自建站开启 Windows 离线导出 | [Windows x64 运行时模板](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/windows-x64.zip) · 供站点使用，不含演示内容 |
+| 在 NAS 或 Linux 上部署 | [Beta 2 自托管包](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-selfhost-1.0.0-beta.2.zip) · 包含网页、转换器、Compose 和安装向导 |
+| 开发或审阅代码 | [Beta 2 完整源码](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-source-1.0.0-beta.2.zip) · 包含 Android 2.2.0 源码、测试和文档 |
+| 用安卓手机控制放映 | [从幕间官网下载最新版 APK](https://ppt.benchuat.cn:9696/app) · Android 8.0 及以上 |
+| 接入已有平台 | [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-sdk-v1.zip) · Python、浏览器助手、OpenAPI 和示例 |
+| 在自建站开启离线导出 | [Windows x64 运行时模板](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/windows-x64.zip) · 供服务器打包个人离线演示，不含文稿 |
 
-Android 安装和更新统一使用幕间官网，已安装的用户可以在「我的 → 检查更新」获取新版。Beta 1 附件中的 Android 2.1.0 及其分发包仅作版本存档。
+Android 安装和更新只通过幕间官网提供。已安装的用户可在 App 内点「我的 → 检查更新」。使用自建站时，请将服务端升级到 Beta 2，再用 Android 2.2.0 或更新版体验三项新功能。
 
-下载 GitHub 附件后用 [SHA256SUMS](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS) 核对相应附件的 SHA-256。下载整套发行附件后，可在 Linux 上运行 `sha256sum -c SHA256SUMS`。清单仅覆盖本次上传的附件。官网下载的 APK 请按下载页显示的 SHA-256 校验。
+## 这次更新了什么
 
-## 从这里开始
+**双文件放映**
 
-- **在电脑上打开演示**，手机扫码并输入屏幕上的配对码。也可从手机选稿，由公共电脑打开[接收放映](https://ppt.benchuat.cn:9696/tv)，输入 8 位放映码。
-- **切换到同步画面**，用激光笔、画笔、橡皮或缩放。两端共享笔迹。练习时可在同一块屏幕上看幻灯片和讲稿，结束后逐页回看用时。
-- **自建站点**，在解压后的项目根目录运行 `sh standalone/setup.sh`。首次构建需联网。向导使用终端显示的一次性安装码，默认端口 18280，仅绑定本机。远程手机需可信 HTTPS 和支持 WebSocket 的反向代理。
-- **连接自己的服务器**，Android 可扫码、从相册读取站点码或手动填写地址。不同站点的登录和数据相互隔离。仅使用自建站时，App 不主动向官网查询更新。
+从同一版 PPTX 按原顺序导出 PDF，上传时一起选择两份文件。大屏显示 PDF，演讲者按页看到 PPTX 备注。每页只导出一张幻灯片，隐藏页可以全部保留或全部跳过。两份文件合计最多 250 MB。幕间会校验页数，请在预览时核对页序。PDF 画面为静态，不播放动画、视频和音频。
 
-## 使用前请留意
+**排练对比**
 
-部分字体、动画、公式和媒体的表现取决于转换环境，正式演讲前请预览。Windows 模板需要先放入服务端并开启开关，再从个人文件库导出包含文稿的离线包。现场手机和电脑须能通过局域网互通。升级或迁移前请先备份站点。
+再练一次，比较上一轮的逐页用时。也可以在个人库中选同一版本的历史记录作为参照，点页码回看讲稿。跳过的页面单独标记，两次都计时的页面才计入差值。
 
-原始作者 **benchuat** · [幕间官网](https://ppt.benchuat.cn:9696/) · [完整许可](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/LICENSE) · [第三方声明](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/THIRD_PARTY_NOTICES.md)
+**演讲节奏提示**
 
-非商业使用免费，商业使用须另获书面授权。对外发布修改版或向他人提供修改后的在线服务须公开对应的完整源码、保留来源并说明改动。
+在讲稿上方设置总时长，选择均分、按历史排练比例分配或逐页调整。提示条显示本页剩余时间、整体进度和总剩余时间。临近时限变为琥珀色，超时转红。只有演讲者能看到提示。个人库按文稿版本同步计划，公共作品、临时稿和示例只在本次生效。
+
+![练习时在同一屏查看幻灯片、讲稿和节奏提示](https://raw.githubusercontent.com/BenChuat/mujian/v1.0.0-beta.2/docs/practice/practice-desktop.png)
+
+## 安装与升级
+
+- **首次安装**　解压自托管包，进入含 `compose.yaml` 的目录，执行 `sh standalone/setup.sh`。完整源码包先进入 `src/`。首次构建需联网，安装向导默认位于 `http://127.0.0.1:18280`，手机远程访问需配置 HTTPS 和 WebSocket。
+- **已有站点**　等待放映和转换结束，先备份，再保留原 Compose 项目名、数据卷和部署设置。若固定了 `MUJIAN_TAG`，请将其改为 `1.0.0-beta.2`。按[升级步骤](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.2/src/standalone/README.md#从-beta-1-升级)更新三个服务，运行 `sh standalone/check.sh`。升级后请检查旧文稿、讲稿和历史记录。
+- **校验下载**　[SHA256SUMS](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/SHA256SUMS) 覆盖本次上传的四份 ZIP 和 `RELEASE_NOTES.md`。下载整套附件后可执行 `sha256sum -c SHA256SUMS`。官网 APK 使用下载页给出的校验值。
+
+[完整变更](https://github.com/BenChuat/mujian/compare/v1.0.0-beta.1...v1.0.0-beta.2) · [部署指南](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.2/src/standalone/README.md) · [SDK 文档](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.2/src/sdk/README.md) · [反馈问题](https://github.com/BenChuat/mujian/issues/new/choose)
+
+由 **benchuat** 维护，原始来源为[幕间官网](https://ppt.benchuat.cn:9696/)。非商业使用免费，商业使用须另获书面许可。对外发布修改版或提供修改后的在线服务须按[许可条款](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.2/LICENSE)公开对应源码、保留署名和来源并说明改动。[第三方声明](https://github.com/BenChuat/mujian/blob/v1.0.0-beta.2/src/THIRD_PARTY_NOTICES.md)

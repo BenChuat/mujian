@@ -45,6 +45,29 @@ class DistributionTests(unittest.TestCase):
                 links = re.findall(r'/releases/download/([^/]+)/([^"\s)]+)', text)
                 self.assertEqual(set(links), {("v" + version, f) for f in expected})
 
+    def test_release_metadata_and_tagged_documentation_match_the_server(self):
+        version = release.VERSION
+        tag = "v" + version
+        project = "https://github.com/BenChuat/mujian"
+        citation = (release.ROOT / "CITATION.cff").read_text()
+        self.assertIn(f'version: "{version}"', citation.splitlines())
+        self.assertIn(f'repository-artifact: "{project}/releases/tag/{tag}"', citation)
+        self.assertIn(f'license-url: "{project}/blob/{tag}/LICENSE"', citation)
+        example = (ROOT / ".env.example").read_text()
+        self.assertIn(f"MUJIAN_TAG={version}", example)
+        self.assertIn(f"MUJIAN_SOURCE_URL={project}/tree/{tag}", example)
+        images = re.findall(r'\$\{MUJIAN_TAG:-([^}]+)\}', (ROOT / "compose.yaml").read_text())
+        self.assertEqual(images, [version] * 3)
+        self.assertIn(version, (ROOT / "standalone/README.md").read_text())
+        notes = (release.ROOT / "docs/release-notes.md").read_text()
+        targets = re.findall(re.escape(project) + r'/blob/([^/]+)/([^\s)#]+)', notes)
+        self.assertIn((tag, "src/standalone/README.md"), targets)
+        self.assertIn((tag, "src/sdk/README.md"), targets)
+        approved = {name for name, _ in release.sources(check_git=False)}
+        for ref, path in targets:
+            self.assertEqual(ref, tag)
+            self.assertIn(path, approved)
+
     def test_android_install_links_always_open_the_official_download_page(self):
         page = "https://ppt.benchuat.cn:9696/app"
         for name in ("README.md", "docs/README.en.md", "docs/release-notes.md",

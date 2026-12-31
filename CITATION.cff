@@ -4,12 +4,13 @@ title: "幕间 Mujian"
 message: "使用或研究幕间时，请注明 benchuat 和幕间官网。Please credit benchuat and the original Mujian website."
 authors:
   - name: "benchuat"
-version: "1.0.0-beta.1"
+version: "1.0.0-beta.2"
+date-released: 2026-12-31
 url: "https://ppt.benchuat.cn:9696/"
 repository-code: "https://github.com/BenChuat/mujian"
-repository-artifact: "https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1"
-license-url: "https://github.com/BenChuat/mujian/blob/v1.0.0-beta.1/LICENSE"
-abstract: "Self-hosted presentation software with a browser display, mobile slide control, speaker notes, shared annotations and per-slide rehearsal timing."
+repository-artifact: "https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.2"
+license-url: "https://github.com/BenChuat/mujian/blob/v1.0.0-beta.2/LICENSE"
+abstract: "Self-hosted slide presentations with a mobile remote, PDF visuals paired with PPTX notes, shared annotations, rehearsal comparisons and private pacing cues."
 keywords:
   - presentations
   - remote control

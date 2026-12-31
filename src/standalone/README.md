@@ -1,6 +1,6 @@
 # 幕间 Mujian · 独立部署
 
-[幕间官网](https://ppt.benchuat.cn:9696/) · 原始作者 **benchuat** · 服务端 1.0.0-beta.1
+[幕间官网](https://ppt.benchuat.cn:9696/) · 原始作者 **benchuat** · 服务端 1.0.0-beta.2
 
 在一台机器上提供文件库、转换、放映、手机控制、演讲练习、公共作品、账号管理和 SDK 接入。各站点的管理员、账号、文件、容量、审计与备份相互独立。没有统一登录、云端同步或向官网注册实例的步骤。安卓用户可主动切换站点。
 
@@ -100,7 +100,7 @@ docker compose restart web queue
 | --- | --- |
 | LISTEN_ADDR / HTTP_PORT | 127.0.0.1 / 18280 |
 | COMPOSE_PROJECT_NAME | mujian。多套安装各自使用独立项目名和端口，项目名决定卷名 |
-| MUJIAN_IMAGE_PREFIX / MUJIAN_TAG | 本地镜像命名前缀和版本，默认 local/ 和 1.0.0-beta.1 |
+| MUJIAN_IMAGE_PREFIX / MUJIAN_TAG | 本地镜像命名前缀和版本，默认 local/ 和 1.0.0-beta.2 |
 | MUJIAN_REPOSITORY | 暂留空。可选公开 GitHub 仓库的 HTTPS 地址 |
 | MUJIAN_SOURCE_URL | 运行版本完整源码的公开 HTTPS 地址，优先于仓库首页 |
 | MUJIAN_CHANGES | 修改者、版本和改动摘要，显示在关于页 |
@@ -132,7 +132,16 @@ sh standalone/setup.sh offline
 
 ## 升级、回退和离线部署
 
-- 升级前先备份并保留原版源码、镜像、密钥和 `.env`。不要在放映中重启 Web。检查版本说明，使用同一项目名和端口，确认 `MUJIAN_TAG` 与待部署版本一致，运行 `sh standalone/setup.sh`。这会保留数据卷。若已升级数据库需要回退，优先在新卷用旧版恢复升级前的备份。
+### 从 Beta 1 升级
+
+1. 等放映、上传和转换结束，在旧目录按上文「备份与迁移」导出备份。保留旧版源码、镜像、站点设置、密钥和 `.env`。运行 `docker compose ps -q web`，记下正在运行的 Web 容器 ID。
+2. 将 Beta 2 自托管 ZIP 解压到新目录，把原来的 `.env`、自定义部署配置、可选的 `packages/` 下载件和 `geoip/` 地区库迁过去。使用完整源码时，新部署目录为 `src/`。保持原来的 Compose 项目名、端口和数据卷。若旧配置显式指定了 `MUJIAN_TAG`，更新为 `1.0.0-beta.2`，也可以删除该项使用新版默认值。若填写了 `MUJIAN_SOURCE_URL`，请指向本次部署的实际源码。
+3. 在新目录执行 `docker compose ps -q web`，确认结果与上一步记录的 ID 相同。如果为空或不同，先核对项目名和部署配置。执行 `docker compose config --images` 核对新版镜像，再运行 `sh standalone/setup.sh`。等待三个服务启动后执行 `sh standalone/check.sh`。首次启动会创建保存双文件信息和节奏计划的新表，无需重新导入已有文稿。
+4. 用原账号登录，打开旧文稿和历史记录。若意外出现首次安装向导，先停止操作并核对项目名及数据卷。用幕间 Android 2.2.0 或更新版连接本站，即可使用双文件上传与节奏计划同步。
+
+### 回退和离线部署
+
+- 如需回退，请先保留升级后的数据，再用旧版和新建的空数据卷恢复升级前的备份。Beta 1 无法处理双文件转换任务。升级后产生的文稿和记录不在升级前的备份中。
 - 可在同架构、可联网的可信构建机执行 `docker compose build web converter`，使用 `docker compose config --images` 核对标签，执行 `docker save -o mujian-images.tar $(docker compose config --images | sort -u)`。在离线机执行 `docker load -i mujian-images.tar`，用同版源码和镜像前缀运行 `sh standalone/setup.sh offline`。该选项只使用本地镜像。公开再分发镜像前须单独核对系统及第三方组件的许可。
 - 暂停服务使用 `docker compose stop`。**不要使用带卷删除参数的清理命令**，避免丢失文稿。更换项目名后看似空站，先核对卷名再决定是否初始化。
 
@@ -141,11 +150,12 @@ sh standalone/setup.sh offline
 | 现象 | 先检查 |
 | --- | --- |
 | 网页显示首次安装 | 项目名、数据卷是否正确。安装码在部署终端获取 |
-| 上传时返回 413 或连接中断 | 反代上传上限、缓冲和超时。站点默认单文件上限 250 MB |
+| 上传时返回 413 或连接中断 | 检查反代上传上限、缓冲和超时。双文件按 PPTX 和 PDF 合计计算 250 MB 上限 |
 | 转换一直等待 | `docker compose ps`、`sh standalone/check.sh`、工作卷空间和转换日志 |
 | 手机连接失败或返回 403 | 证书、DNS、外部端口、公开网址、原始 Host 和 WebSocket 升级头 |
 | 自建站未收到邮件 | 服务器到 SMTP 的网络、发件地址、授权码和加密模式。自检不会发测试邮件 |
-| 公式或字体不符 | 检查 Math 组件与字体，在演讲前预览；必要时用作者确认的 PDF |
+| 公式或字体不符 | 从同版 PPTX 导出 PDF，上传时选「双文件」。PDF 提供静态画面，PPTX 提供逐页讲稿 |
+| 双文件页数不符 | 每页只导出一张幻灯片，按原顺序保留全部隐藏页或跳过全部隐藏页。页数相符时仍需预览核对顺序 |
 
 仅在本机查看 `docker compose logs --tail 60 web queue converter`。对外报告前移除身份和文稿信息。
 

@@ -50,12 +50,13 @@ Your personal library keeps a pacing plan for each deck version across the web a
 
 ## Self-host on a NAS or Linux server
 
-**Deploy [the main branch](https://github.com/BenChuat/mujian/archive/refs/heads/main.zip) for paired files, rehearsal comparisons and pacing plans.** The original Beta 1 bundle predates these features. Extract the source or clone the repository and run the commands below from the repository root. Use Docker Engine 25+ with Linux containers and Compose v2.24+. The first build needs Internet access.
+Extract the [Beta 2 self-host bundle](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-selfhost-1.0.0-beta.2.zip) and open the directory containing `compose.yaml`. For the full source archive or a Git clone, run `cd src` first. Use Docker Engine 25+ with Linux containers and Compose v2.24+. The first build needs Internet access.
 
 ```sh
-cd src
 sh standalone/setup.sh
 ```
+
+Upgrading from Beta 1? [Back up the site](../src/standalone/README.md#从-beta-1-升级) and keep the same Compose project name and data volume when starting Beta 2.
 
 1. Open [local setup](http://127.0.0.1:18280/setup) and enter the one-time code printed in the terminal. Set the site name, canonical URL, admin email and password.
 2. For phone access, use a trusted HTTPS domain with WebSocket forwarding to the local web service on port `18280`. Keep the NAS administration interface private.
@@ -70,16 +71,15 @@ sh standalone/setup.sh
 
 ## Downloads
 
-The latest features are on **main**. The [Beta 1 release notes](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1) and [SHA-256 checksums](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS) cover the original release assets.
+**1.0 Beta 2** adds paired PDF and PPTX files, rehearsal comparisons and private pacing cues. [Release notes](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.2) · [SHA-256 checksums](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/SHA256SUMS)
 
 | Download | Use |
 | --- | --- |
 | [Latest Android APK](https://ppt.benchuat.cn:9696/app) | Get the app from the official site. Requires Android 8.0 or later |
-| [Latest source ZIP](https://github.com/BenChuat/mujian/archive/refs/heads/main.zip) | Web and Android source from main. Open `src` to deploy the service |
-| [Beta 1 self-host bundle](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) | Extract and run the setup script from the directory containing `compose.yaml` |
-| [Beta 1 source](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-source-1.0.0-beta.1.zip) | Web, conversion, mobile, offline host, SDK, tests and documentation |
-| [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-sdk-v1.zip) | Python client, browser helper, OpenAPI and working example |
-| [Windows x64 template](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/windows-x64.zip) | Server-side template for building offline packages. Contains no deck |
+| [Beta 2 self-host bundle](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-selfhost-1.0.0-beta.2.zip) | Server, converter, Docker Compose and setup wizard |
+| [Beta 2 full source](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-source-1.0.0-beta.2.zip) | Web, Android 2.2.0, offline host, SDK, tests and documentation |
+| [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/mujian-sdk-v1.zip) | Python client, browser helper, OpenAPI and working example |
+| [Windows x64 template](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.2/windows-x64.zip) | Server-side template for building offline packages. Contains no deck |
 
 Android updates ship independently on the official site. In the app, open **我的 → 检查更新** to check for updates. GitHub checksums cover only the attachments for that release.
 
