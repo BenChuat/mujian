@@ -44,6 +44,27 @@ class BackupTests(unittest.TestCase):
         (self.data/"decks/legacy/render/manifest.json").write_text(
             json.dumps({"slides":[{"image":"slides/1.png"}]}))
 
+    def test_paired_backup_validates_companion_on_capture_and_restore(self):
+        from standalone.snapshot import check
+        with closing(sqlite3.connect(self.data/"platform.db")) as db, db:
+            db.executescript("""
+                CREATE TABLE deck_preferences(deck_id TEXT,pdf_bytes INTEGER);
+                INSERT INTO deck_preferences VALUES('building',6);
+            """)
+        pdf = Path("decks/building/original.pdf")
+        with self.assertRaises(FileNotFoundError):
+            snapshots.backup(self.data,self.dest,self.today)
+        (self.data/pdf).write_bytes(b"%PDF")
+        with self.assertRaisesRegex(RuntimeError, "size mismatch"):
+            snapshots.backup(self.data,self.dest,self.today)
+        (self.data/pdf).write_bytes(b"%PDF-1")
+        snapshots.backup(self.data,self.dest,self.today)
+        check(self.final)
+        self.assertEqual((self.final/pdf).read_bytes(), b"%PDF-1")
+        (self.final/pdf).unlink()
+        with self.assertRaisesRegex(RuntimeError, "companion"):
+            check(self.final)
+
     def test_restore_and_allow_concurrent_writer(self):
         link = snapshots.link_asset
         def first_link(*args):

@@ -6,7 +6,7 @@
 <p align="center">
   <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>Demo</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://ppt.benchuat.cn:9696/app"><strong>Android&nbsp;APK</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="../src/standalone/README.md"><strong>Self-host</strong></a>
   <br>
-  <a href="https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1">All&nbsp;downloads</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="../src/sdk/README.md">SDK</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="../README.md">简体中文</a>
+  <a href="#downloads">Downloads</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="../src/sdk/README.md">SDK</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="../README.md">简体中文</a>
 </p>
 
 **Mujian (幕间)** turns your phone into a slide remote and a teleprompter. Present PPTX, PPT or PDF files in a browser while you read speaker notes, preview the next slide and draw on the screen. Use two browsers or the native Android app.
@@ -25,19 +25,35 @@
 - **Point, draw or zoom.** Switch to the mirrored slide, press and drag for a fading laser trail, or draw a line and erase it from either device. Hide the projected image while you keep reading.
 - **Present without Internet.** Export a [Windows offline package](../src/windows/README.md) for your deck ahead of time. Launch it on a Windows x64 PC and pair your phone over a reachable local network or hotspot.
 
-## Find the slide that takes too long
+## Keep the layout and your speaker notes
 
-![Rehearsal view with slide thumbnails, a resizable notes panel and a timer](practice/practice-desktop.png)
+For complex equations or custom fonts, export your PPTX to PDF and select both files together on the web or Android. Mujian displays the PDF and reads the speaker notes from the matching PPTX.
 
-Rehearse on one screen with adjustable notes and a timer. Revisiting a slide adds to its time. After the run, select a page in the recap to review its notes. Keeping a record is optional.
+Export one slide per page, in order. Include all hidden slides or skip them all. Mujian checks the page count. Preview the slides to check their order. The combined upload limit is 250 MB. PDF slides are static and cannot play animations, audio or video.
 
-> Rendering uses LibreOffice, PDFium and installed fonts. Check formulas, animations and media before an important talk. Keep a PDF backup if precise layout matters.
+## Which slide took too long?
+
+![The private pacing bar above the notes shows time left on this slide, progress against plan and total time remaining](practice/practice-desktop.png)
+
+1. **Plan a ten-minute talk.** Set a total time above the notes. Divide it evenly, use the proportions from a saved run or give a key slide extra time.
+2. **Follow the private cue.** The bar turns amber as the slide limit approaches and red at the limit. Revisiting a slide adds to its time. The audience never sees the cue.
+3. **Compare two runs.** Rehearse again or pick a saved run from the same deck version. The recap compares only slides timed in both runs. Tap any slide to revisit its notes.
+
+<p align="center">
+  <img width="23%" src="../src/static/intro/files.png" alt="Choose a deck on a phone">
+  <img width="23%" src="android-v2/remote.png" alt="Android remote with speaker notes and a preview of the next slide">
+  <img width="22%" src="practice/practice-phone.png" alt="Rehearse with a private pacing bar on Android">
+  <img width="22%" src="practice/practice-recap.png" alt="Compare the time spent on each slide with the previous run">
+</p>
+
+Your personal library keeps a pacing plan for each deck version across the web and Android. Saving the run is optional. Plans on public, temporary and demo decks last only for the session.
 
 ## Self-host on a NAS or Linux server
 
-Extract the [self-host bundle](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) and run the following command from the directory containing `compose.yaml`. If you cloned the repository, run `cd src` first. Use Docker Engine 25+ with Linux containers and Compose v2.24+. The first build needs Internet access.
+**Deploy [the main branch](https://github.com/BenChuat/mujian/archive/refs/heads/main.zip) for paired files, rehearsal comparisons and pacing plans.** The original Beta 1 bundle predates these features. Extract the source or clone the repository and run the commands below from the repository root. Use Docker Engine 25+ with Linux containers and Compose v2.24+. The first build needs Internet access.
 
 ```sh
+cd src
 sh standalone/setup.sh
 ```
 
@@ -54,12 +70,13 @@ sh standalone/setup.sh
 
 ## Downloads
 
-Server **1.0.0-beta.1** · SDK **v1**　[Release notes](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1) · [SHA-256 checksums](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS)
+The latest features are on **main**. The [Beta 1 release notes](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1) and [SHA-256 checksums](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS) cover the original release assets.
 
 | Download | Use |
 | --- | --- |
 | [Latest Android APK](https://ppt.benchuat.cn:9696/app) | Get the app from the official site. Requires Android 8.0 or later |
-| [Self-host bundle](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) | Deploy on a Linux host or NAS using Docker Compose |
+| [Latest source ZIP](https://github.com/BenChuat/mujian/archive/refs/heads/main.zip) | Web and Android source from main. Open `src` to deploy the service |
+| [Beta 1 self-host bundle](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) | Extract and run the setup script from the directory containing `compose.yaml` |
 | [Beta 1 source](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-source-1.0.0-beta.1.zip) | Web, conversion, mobile, offline host, SDK, tests and documentation |
 | [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-sdk-v1.zip) | Python client, browser helper, OpenAPI and working example |
 | [Windows x64 template](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/windows-x64.zip) | Server-side template for building offline packages. Contains no deck |

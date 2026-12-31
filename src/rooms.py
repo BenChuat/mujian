@@ -261,7 +261,7 @@ def digest(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
 
-def room_row(room, *, with_state=False):
+def room_row(room, *, with_state=False, with_plan=False):
     with room_read(room) as c:
         if EXTERNAL_KEY.fullmatch(room):
             row=c.execute("SELECT * FROM live WHERE id=?", (room,)).fetchone()
@@ -276,7 +276,10 @@ def room_row(room, *, with_state=False):
             if not row:
                 raise HTTPException(404, "本场放映已结束、过期或作品已下架")
             return row
-        query = ROOM_COLUMNS.format(state_column=",r.state" if with_state else "")
+        extras = ",r.state" if with_state else ""
+        if with_plan:
+            extras += ",(SELECT targets FROM deck_preferences WHERE deck_id=r.deck_id) AS pace"
+        query = ROOM_COLUMNS.format(state_column=extras)
         row = c.execute(query, (room,)).fetchone()
     if not row or row["disabled"] or row["status"] != "ready":
         raise HTTPException(404, "找不到这场放映")
@@ -1008,12 +1011,16 @@ def player_config(row, role):
         source=live.configuration(row,role)
     else:
         source = ({"publication_id":row["publication_id"]} if PUBLIC_KEY.fullmatch(room) else {"deck_id":row["deck_id"]})
+    # Carry only the active targets with the private controller's first
+    # manifest. No second HTTP round trip on the pairing/first-turn path.
+    if role == "remote" and "pace" in row.keys() and row["pace"] not in (None, "[]"):
+        source["pace"] = json.loads(row["pace"])
     return {"room_id":room, **source, "title":row["title"], "manifest":playback_manifest(row),
             "role":role, "asset_base":"/assets/"+room+"/"}
 
 
 def get_room(room: str, req: Request):
-    row = room_row(room, with_state=True)
+    row = room_row(room, with_state=True, with_plan=bool(req.cookies.get("ppt_remote_"+room)))
     return {**player_config(row, authority(req,row)), "server_ms":rehearsal.now_ms(),
             "state":json.loads(row["state"]), "capability":capabilities.get(room), **presence(room)}
 
@@ -1577,8 +1584,9 @@ async def send_update(room, state, msg):
 
 
 def open_socket(ws, room):
-    row = room_row(room)
     requested = ws.query_params.get("role")
+    bootstrap = progress_writer is not None and ws.query_params.get("bootstrap") == "1"
+    row = room_row(room, with_plan=bootstrap)
     role = authority(ws, row, requested == "remote")
     if row["ended"]:
         raise HTTPException(410)
@@ -1587,7 +1595,7 @@ def open_socket(ws, room):
     cookie = ("ppt_remote_" + room if role == "remote" else
               display_cookie(room) if TEMP_KEY.fullmatch(room) else COOKIE)
     config = None
-    if role == "remote" and progress_writer is not None and ws.query_params.get("bootstrap") == "1":
+    if role == "remote" and bootstrap:
         config = player_config(row, role)
         pages = len(config["manifest"]["slides"])
     else:
@@ -1882,7 +1890,7 @@ async def relay_latency(room, ws, role, msg, now):
 
 def paired_remote(room, credential):
     recheck_socket(room, "remote", credential)
-    config = player_config(room_row(room), "remote")
+    config = player_config(room_row(room, with_plan=True), "remote")
     return "remote", len(config["manifest"]["slides"]), credential, config
 
 
@@ -2296,7 +2304,7 @@ def archive(room: str, req: Request, view: str = "all", page: int = 1):
     label = "练习回看" if room.startswith("practice_") else "放映回看"
     return archive_response("archive",row["title"],subtitle=moment(row["created"])+" · "+label,
         parent_url="/history/"+row["deck_id"],parent_label="放映记录",room=room,slides=slides,
-        total=len(visible),marked=len(marked),marked_only=marked_only,page=page,pages=pages,
+        deck_id=row["deck_id"], total=len(visible),marked=len(marked),marked_only=marked_only,page=page,pages=pages,
         ended=ended, timing_view=timing_view, recorded=measured is not None,
         total_duration=duration_label(sum(measured.values())) if measured is not None else "未记录",
         visited=len(measured) if measured is not None else None, query="view="+source+"&")

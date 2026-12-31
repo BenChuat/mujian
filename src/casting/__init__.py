@@ -12,11 +12,12 @@ from starlette.concurrency import run_in_threadpool as thread
 import catalog
 import rooms
 from database import COOKIE, UPLOAD_MAX, db, digest, get_user, require_user
-from . import live, native, practice, store
+from . import live, native, pace, practice, store
 
 router = APIRouter()
 router.include_router(native.router)
 router.include_router(practice.router)
+router.include_router(pace.router)
 
 
 def shell(req, role):
@@ -93,6 +94,12 @@ async def temporary(request: Request, filename: str, size: int):
     return await catalog.stream_upload(request,filename,size,temporary=True)
 
 
+@router.post("/api/cast/temp/paired")
+async def temporary_pair(request: Request, filename: str, size: int, pdf_size: int):
+    live.throttle("upload:"+catalog.client_ip(request),25,600)
+    return await catalog.stream_upload(request,filename,size,temporary=True,pdf_size=pdf_size)
+
+
 @router.get("/api/cast/progress/{ident}")
 def progress(request: Request, ident: str):
     user = require_user(request)
@@ -102,7 +109,10 @@ def progress(request: Request, ident: str):
         deck = catalog.owner_deck(conn,user,ident)
     data = {key:deck[key] for key in ("id","title","status","error")}
     if data["status"]=="ready":
-        slides=catalog.read_manifest(ident)["slides"]
+        doc=catalog.read_manifest(ident)
+        if doc.get("paired"):
+            data["dual"]=True
+        slides=doc["slides"]
         data["pages"]=sum(not s.get("hidden") for s in slides)
     return data
 

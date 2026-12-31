@@ -87,9 +87,21 @@ async def collect(args):
                 display_cookie = "ppt_session=" + (args.directory / ("fixture-cookie"+suffix)).read_text()
                 host = await stack.enter_async_context(httpx.AsyncClient(base_url=base, trust_env=False,
                     verify=http_context, timeout=90, headers={"Origin":origin,"Cookie":display_cookie}))
+            if args.pace:
+                # Give each controller a recognizable plan before starting the measured phase.
+                data=(await host.get("/api/practice/library/fixture-timing"+suffix+"/pace")).raise_for_status().json()
+                targets=[(n+i+1)*1000 for i in range(len(data["numbers"]))]
+                (await host.post("/api/practice/library/fixture-timing"+suffix+"/pace",
+                                 json={"targets":targets})).raise_for_status()
             def check_config(config):
                 assert config["room_id"] == room and config["deck_id"] == "fixture-timing"+suffix
                 assert config["manifest"]["slides"][0]["notes"] == "Fixture notes"+suffix
+                if args.pace:
+                    assert "baseline" not in config
+                    if config["role"]=="remote":
+                        assert config["pace"]==targets
+                    else:
+                        assert "pace" not in config
             guest = await stack.enter_async_context(httpx.AsyncClient(base_url=base, trust_env=False,
                 verify=http_context, timeout=90, headers={"Origin": origin}))
             durations = {}
@@ -181,7 +193,7 @@ async def collect(args):
                                       "overlap_ms":overlap_ms,
                                       "pairing":pairing,"synchronized":args.synchronized,
                                       "config":args.config,"bootstrap":args.bootstrap,"idle":args.idle,
-                                      "timer":args.timer,"independent":args.independent}))
+                                      "timer":args.timer,"independent":args.independent,"pace":args.pace}))
     for step in (0,1):
         vals = [(r["done"]-r["send"])/1e6 for r in records if r["step"]==step]
         print(f"{args.sequence} {base} step {step} n={len(vals)} median={median(vals):.1f} ms max={max(vals):.1f} ms",flush=True)
@@ -262,11 +274,14 @@ if __name__ == "__main__":
     parser.add_argument("--bootstrap", action="store_true", help="Get the remote manifest on the first state instead of HTTP.")
     parser.add_argument("--independent", action="store_true", help="Use separate owners and validate each deck and its notes.")
     parser.add_argument("--timer", action="store_true", help="Start rehearsal clocks before navigating and check progress.")
+    parser.add_argument("--pace",action="store_true",help="Check private per-owner plans and audience separation.")
     parser.add_argument("--idle", type=float, default=0, help="Seconds to wait between pairing and the first navigation.")
     parser.add_argument("--overlap",type=int,default=0,choices=range(11),metavar="0..10",
                         help="Create additional independent rooms while the paired rooms start navigating.")
     args = parser.parse_args()
     if args.command=="collect":
+        if args.pace and not (args.independent and args.bootstrap and args.config):
+            parser.error("--pace requires --independent, --bootstrap and --config")
         if not 0 <= args.idle <= 300:
             parser.error("--idle must be in [0, 300] seconds")
         try:

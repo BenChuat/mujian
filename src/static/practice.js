@@ -1,5 +1,6 @@
 // The library and the Android controller share this single-device view.
 // No pairing capabilities, sockets, or writes to a live presentation.
+import {Pace, recap} from './pace.js';
 import {formatDuration, timingAfter} from './rehearsal.js';
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -169,6 +170,7 @@ export async function openPractice(source, id, options = {}) {
   const demo = source === 'demo';
   const path = demo ? '/static/practice-demo/forest.json' : '/api/practice/' + source + '/' + encodeURIComponent(id);
   const info = await prepare(path, view, options);
+  const loadedAt=performance.now(), firstOpened=info?.opened;
   if (!info) return null;
   if (!info.pages?.length) throw new Error('没有可练习的页面');
   if (options.cancelled?.() || document.getElementById('practice')) return null;
@@ -192,7 +194,8 @@ export async function openPractice(source, id, options = {}) {
   let dark = !!preference('dark',options.dark || false);
   let font = clamp(Number(preference('font',21)) || 21, 15, 38);
   let concealed = false, ended = false, saving = false, full = false, returnFocus;
-  let noticeTimer, imageTimeout, tick, keep, wake, clock, snapshot, popping = false;
+  let noticeTimer, imageTimeout, tick, keep, wake, clock, snapshot, previous, popping = false;
+  const pace = new Pace({count,deck:canSave?id:null,button:$('.pr-pace'),refresh:drawTime,beforeEdit:pause});
   const running = () => clock?.since != null;
   const base = source === 'public' ? '/gallery/' + id + '/pages/'
     : source === 'library' ? '/api/decks/' + id + '/preview/' : path + '/page/';
@@ -238,6 +241,7 @@ export async function openPractice(source, id, options = {}) {
   }
   function drawTime() {
     const delta = running() ? Math.max(0, now()-clock.since) : 0;
+    pace.paint(clock?.pages,index,delta,!clock?'待计时':running()?'':'已暂停');
     const total = formatDuration(elapsed()+delta);
     const pageTime = formatDuration((clock?.pages[index] || 0) + delta);
     if ($('.pr-total').textContent !== total) $('.pr-total').textContent = total;
@@ -561,6 +565,12 @@ export async function openPractice(source, id, options = {}) {
       fragment.append(row);
     });
     list.replaceChildren(fragment);
+    const box=$('.pace-compare');
+    box.hidden=true;
+    if (summary) {
+      recap({pace,box,times:pages.map((_,i)=>values[i]??null),previous,
+        rows:()=>Array.from(list.children,(row,i)=>[i,row.querySelector('.pr-duration')])});
+    }
     button('return').focus({preventScroll:true});
     list.scrollTop = summary ? 0 : list.children[index].offsetTop-list.clientHeight/2;
     bindNative();
@@ -569,6 +579,7 @@ export async function openPractice(source, id, options = {}) {
     if (saving || overlay.hidden) return;
     for (const preview of list.querySelectorAll('[data-preview]')) thumbs.unobserve(preview);
     list.replaceChildren();
+    $('.pace-compare').dataset.request=String((Number($('.pace-compare').dataset.request)||0)+1);
     overlay.hidden=true;
     desk.inert=false;
     bindNative();
@@ -585,9 +596,11 @@ export async function openPractice(source, id, options = {}) {
     if (!b.hasAttribute('data-confirmed')) {
       b.setAttribute('data-confirmed','');
       b.textContent = '确认重练';
-      $('.pr-summary-hint').textContent='重练会清空本次用时，从第一页重新开始。';
+      $('.pr-summary-hint').textContent='从第一页重新开始，本轮用时留作对比，退出后清除。';
       return;
     }
+    previous=pages.map((_,i)=>clock.pages[i]??null);
+    if(firstOpened)info.opened=firstOpened+Math.floor((performance.now()-loadedAt)/1000);
     closeList();
     clock=null;
     snapshot=null;
@@ -617,6 +630,7 @@ export async function openPractice(source, id, options = {}) {
   function leave(archive) {
     if (ended) return;
     ended=true;
+    pace.close();
     events.abort();
     stopScroll();
     thumbs.disconnect();
@@ -636,7 +650,7 @@ export async function openPractice(source, id, options = {}) {
     options.close?.(archive);
   }
   async function back() {
-    if (ended || saving) return;
+    if (ended || saving || pace.close()) return;
     if (!overlay.hidden) closeList();
     else finish();
   }
@@ -712,6 +726,7 @@ export async function openPractice(source, id, options = {}) {
       if (wasRunning) root.dataset.interrupted = 'true';
     } else {
       awake();
+      if(overlay.hidden)pace.load();
       if (source==='temp') keepTemp();
       if (root.dataset.interrupted) {
         delete root.dataset.interrupted;
@@ -747,6 +762,7 @@ export async function openPractice(source, id, options = {}) {
   resizeFont(0);
   layout();
   show(index,true);
+  pace.load();
   resize.observe(panes);
   resize.observe(notes);
   resize.observe(strip);

@@ -5,6 +5,7 @@ import fcntl
 import hashlib
 import ipaddress
 import json
+from contextlib import AsyncExitStack
 import os
 import re
 import secrets
@@ -870,6 +871,13 @@ def finish_upload(user, ident, size, ext, title, previous):
     valid={"pptx":header.startswith(b"PK\x03\x04"),"ppt":header.startswith(bytes.fromhex("D0CF11E0A1B11AE1")),"pdf":b"%PDF-" in header}
     if not valid[ext]:
         raise HTTPException(422,"文件内容与扩展名不符")
+    companion = temp/"original.pdf"
+    paired = ext == "pptx" and companion.is_file()
+    if paired:
+        with companion.open("rb") as f:
+            if not f.read(1024).removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"%PDF-"):
+                raise HTTPException(422,"放映画面不是有效的 PDF，请重新导出")
+        pdf_bytes = companion.stat().st_size
     with storage_budget():
         # The queue only sees the deck after commit. Renaming before the write
         # transaction also keeps slow filesystem metadata out of the DB lock.
@@ -891,6 +899,8 @@ def finish_upload(user, ident, size, ext, title, previous):
             else:
                 c.execute("INSERT INTO decks(id,owner_id,title,ext,size,status,created_at,updated_at,family) VALUES(?,?,?,?,?,'queued',?,?,?)",
                           (ident,user["id"],title,ext,size,now(),now(),family))
+                if paired:
+                    c.execute("INSERT INTO deck_preferences(deck_id,pdf_bytes) VALUES(?,?)",(ident,pdf_bytes))
             c.execute("DELETE FROM upload_reservations WHERE id=?",(ident,))
     notify_queue()
 
@@ -913,10 +923,17 @@ async def upload(request: Request, filename: str, size: int, replaces: str = "")
     return await stream_upload(request, filename, size, replaces)
 
 
-async def stream_upload(request, filename, size, replaces="", *, temporary=False):
+@router.post("/api/decks/paired")
+async def paired_upload(request: Request, filename: str, size: int, pdf_size: int, replaces: str = ""):
+    return await stream_upload(request, filename, size, replaces, pdf_size=pdf_size)
+
+
+async def stream_upload(request, filename, size, replaces="", *, temporary=False, pdf_size=None):
     user=await run_in_threadpool(require_user,request)
     clean=filename.replace("\\","/").rsplit("/",1)[-1].strip()
     ext=Path(clean).suffix.lower().lstrip(".")
+    if pdf_size is not None and (ext != "pptx" or not 0 < pdf_size < size <= UPLOAD_MAX):
+        raise HTTPException(422,"双文件需同时选择 PPTX 和 PDF，合计不超过 250 MB")
     if ext not in {"pptx","ppt","pdf"} or not 1<=size<=UPLOAD_MAX:
         raise HTTPException(422,"仅支持 PPTX、PPT、PDF，单文件最大 250 MB")
     if any(ord(ch)<32 for ch in clean):
@@ -938,14 +955,23 @@ async def stream_upload(request, filename, size, replaces="", *, temporary=False
         if near_limit:
             await run_in_threadpool(housekeeping)
         await run_in_threadpool(temp.mkdir,parents=True,exist_ok=False)
-        received=0
-        async with await anyio.open_file(temp/("original."+ext),"xb") as output:
+        # One reservation, one request and one atomic promotion. Split on a
+        # byte boundary even when a proxy coalesces the two parts in a chunk.
+        primary = size - (pdf_size or 0)
+        received = 0
+        async with AsyncExitStack() as stack:
+            first = await stack.enter_async_context(await anyio.open_file(temp/("original."+ext),"xb"))
+            if pdf_size:
+                second = await stack.enter_async_context(await anyio.open_file(temp/"original.pdf","xb"))
             async for chunk in request.stream():
-                received+=len(chunk)
-                if received>size:
+                if received + len(chunk) > size:
                     raise HTTPException(413,"文件超过申报大小")
-                if chunk:
-                    await output.write(chunk)
+                stop = min(len(chunk), max(0, primary - received))
+                if stop:
+                    await first.write(chunk[:stop])
+                if stop < len(chunk):
+                    await second.write(chunk[stop:])
+                received += len(chunk)
         if received!=size:
             raise HTTPException(400,"上传中断，请重新选择文件")
         await run_in_threadpool(finish_upload,user,ident,size,ext,title,previous)
@@ -1051,7 +1077,9 @@ def library(request: Request,q: str="", p: int=1, status: str="all"):
         rows=c.execute("""WITH versions AS (SELECT d.*, row_number() OVER (
             PARTITION BY coalesce(nullif(family,''),id) ORDER BY created_at DESC,rowid DESC
             ) AS version_rank FROM decks d WHERE d.owner_id=?)
-            SELECT v.*,pub.state AS publication,count(*) OVER () AS matched FROM versions v
+            SELECT v.*,pub.state AS publication,coalesce(pref.pdf_bytes,0) AS paired,
+                   count(*) OVER () AS matched FROM versions v
+            LEFT JOIN deck_preferences pref ON pref.deck_id=v.id
             LEFT JOIN publications pub ON v.id=pub.deck_id
             WHERE version_rank=1 AND instr(lower(v.title),lower(?))>0 AND """+LIBRARY_FILTERS[status][1]+"""
             ORDER BY v.created_at DESC,v.id DESC LIMIT ? OFFSET ?""",(user["id"],q,PAGE_SIZE+1,(p-1)*PAGE_SIZE)).fetchall()
@@ -1098,6 +1126,7 @@ def detail(request: Request,ident: str):
     user=require_user(request)
     with db() as c:
         deck=owner_deck(c,user,ident)
+        paired=c.execute("SELECT 1 FROM deck_preferences WHERE deck_id=? AND pdf_bytes>0",(ident,)).fetchone()
         pub=c.execute("""SELECT p.*, EXISTS(SELECT 1 FROM publication_notes WHERE publication_id=p.id) AS has_notes
                          FROM publications p WHERE deck_id=?""",(ident,)).fetchone()
         versions=c.execute("SELECT id,created_at,status FROM decks WHERE owner_id=? AND coalesce(nullif(family,''),id)=? ORDER BY created_at DESC,rowid DESC",
@@ -1114,7 +1143,7 @@ def detail(request: Request,ident: str):
         if not item.get("hidden"):
             visible.append({"n":number})
     note_count = sum(bool(s["notes"].strip()) for s in slides if not s["hidden"])
-    return page(request,"deck",deck=deck,pub=pub,slides=slides,visible=visible,versions=versions,note_count=note_count,resume=resume)
+    return page(request,"deck",deck=deck,paired=bool(paired),pub=pub,slides=slides,visible=visible,versions=versions,note_count=note_count,resume=resume)
 
 
 @router.get("/api/decks/{ident}/original")
@@ -1122,6 +1151,17 @@ def original(request: Request,ident: str):
     with db() as c:
         deck=owner_deck(c,require_user(request),ident)
     return FileResponse(DECKS/ident/("original."+deck["ext"]),filename=deck["title"]+"."+deck["ext"],headers=private_headers())
+
+
+@router.get("/api/decks/{ident}/companion")
+def companion(request: Request, ident: str):
+    with db() as c:
+        deck=owner_deck(c,require_user(request),ident)
+        paired=c.execute("SELECT 1 FROM deck_preferences WHERE deck_id=? AND pdf_bytes>0",(ident,)).fetchone()
+    path=DECKS/ident/"original.pdf"
+    if not paired or not path.is_file():
+        raise HTTPException(404,"这份文稿没有配套 PDF")
+    return FileResponse(path,filename=deck["title"]+".pdf",headers=private_headers())
 
 
 @router.get("/api/decks/{ident}/preview/{number}")

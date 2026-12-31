@@ -11,6 +11,7 @@ bridge/web.py
 casting/__init__.py
 casting/live.py
 casting/native.py
+casting/pace.py
 casting/practice.py
 casting/store.py
 offline_host/__init__.py
@@ -99,6 +100,8 @@ static/maps/province/yunnan.json
 static/maps/province/zhejiang.json
 static/maps/world.json
 static/offline-library.js
+static/pace.css
+static/pace.js
 static/player-ink.js
 static/player-laser.js
 static/player-latency.js

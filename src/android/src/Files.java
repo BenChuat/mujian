@@ -23,6 +23,7 @@ final class Files {
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private final ContentResolver resolver;
     private volatile Selection selection;
+    private int readGeneration;
     private volatile String sending;
     private volatile HttpURLConnection active;
 
@@ -39,60 +40,89 @@ final class Files {
         final Uri uri;
         final String name,key=UUID.randomUUID().toString();
         final long size;
-        Selection(Uri uri,String name,long size){this.uri=uri;this.name=name;this.size=size;}
+        final Selection pdf;
+        Selection(Uri uri,String name,long size){this(uri,name,size,null);}
+        Selection(Uri uri,String name,long size,Selection pdf){this.uri=uri;this.name=name;this.size=size;this.pdf=pdf;}
+        long total(){return size+(pdf==null?0:pdf.size);}
+        boolean ext(String suffix){return name.toLowerCase(java.util.Locale.ROOT).endsWith(suffix);}
     }
     private InputStream open(Uri uri) throws IOException {
         InputStream in=resolver.openInputStream(uri);
         if(in==null)throw new IOException();
         return in;
     }
-    void choose(Uri uri){
+    private Selection read(Uri uri) throws IOException {
+        if(uri==null||!"content".equals(uri.getScheme()))throw new IOException();
+        String name=null;long size=-1;
+        try(Cursor c=resolver.query(uri,new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE},null,null,null)){
+            if(c!=null&&c.moveToFirst()){
+                int ni=c.getColumnIndex(OpenableColumns.DISPLAY_NAME),si=c.getColumnIndex(OpenableColumns.SIZE);
+                if(ni>=0)name=c.getString(ni);
+                if(si>=0&&!c.isNull(si))size=c.getLong(si);
+            }
+        }
+        if(name==null||name.isEmpty())name=uri.getLastPathSegment();
+        if(name==null)name="手机文稿";
+        name=name.replaceAll("[\\\\/\\p{Cntrl}]","_");
+        if(!name.matches("(?i).+\\.(pptx?|pdf)")){
+            String type=resolver.getType(uri);
+            if(TYPES[0].equals(type))name+=".pptx";
+            else if(TYPES[1].equals(type))name+=".ppt";
+            else if(TYPES[2].equals(type))name+=".pdf";
+            else{throw new IllegalArgumentException("仅支持 PPTX、PPT 和 PDF 文稿");}
+        }
+        if(name.length()>192)name=name.substring(0,180)+name.substring(name.lastIndexOf('.'));
+        // Some cloud providers do not expose SIZE. Measure locally, with
+        // a bound, before offering either route. This never contacts the NAS.
+        if(size<0){
+            controller.message("正在读取文件大小");
+            size=0;
+            try(InputStream in=open(uri)){
+                byte[] buf=new byte[65536];int n;
+                while((n=in.read(buf))!=-1){size+=n;if(size>MAX)break;}
+            }
+        }
+        if(size<=0||size>MAX){throw new IllegalArgumentException("文件为空或超过 250 MB");}
+        return new Selection(uri,name,size);
+    }
+    void choose(Uri uri){choose(uri,null,null);}
+    void choose(Uri uri,Uri other,String previousKey){
         if(sending!=null){controller.message("请先完成当前上传");return;}
-        if(!"content".equals(uri.getScheme()))return;
-        selection=null;
+        final Selection previous=previousKey==null?null:selection;
+        if(previousKey!=null&&(previous==null||!previous.key.equals(previousKey)))return;
+        final int generation=++readGeneration;
         io.execute(()->{
             try{
-                String name=null;long size=-1;
-                try(Cursor c=resolver.query(uri,new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE},null,null,null)){
-                    if(c!=null&&c.moveToFirst()){
-                        int ni=c.getColumnIndex(OpenableColumns.DISPLAY_NAME),si=c.getColumnIndex(OpenableColumns.SIZE);
-                        if(ni>=0)name=c.getString(ni);
-                        if(si>=0&&!c.isNull(si))size=c.getLong(si);
+                Selection first=previous==null?read(uri):previous;
+                Selection second=previous!=null?read(uri):other==null?null:read(other);
+                if(second!=null){
+                    if(first.ext(".pdf")){Selection swap=first;first=second;second=swap;}
+                    if(!first.ext(".pptx")||!second.ext(".pdf")){
+                        controller.message("双文件需要一份 PPTX 和一份 PDF");return;
                     }
+                    if(first.size+second.size>MAX){controller.message("双文件合计不能超过 250 MB");return;}
                 }
-                if(name==null||name.isEmpty())name=uri.getLastPathSegment();
-                if(name==null)name="手机文稿";
-                name=name.replaceAll("[\\\\/\\p{Cntrl}]","_");
-                if(!name.matches("(?i).+\\.(pptx?|pdf)")){
-                    String type=resolver.getType(uri);
-                    if(TYPES[0].equals(type))name+=".pptx";
-                    else if(TYPES[1].equals(type))name+=".ppt";
-                    else if(TYPES[2].equals(type))name+=".pdf";
-                    else{controller.message("仅支持 PPTX、PPT 和 PDF 文稿");return;}
-                }
-                if(name.length()>192)name=name.substring(0,180)+name.substring(name.lastIndexOf('.'));
-                // Some cloud providers do not expose SIZE. Measure locally, with
-                // a bound, before offering either route. This never contacts the NAS.
-                if(size<0){
-                    controller.message("正在读取文件大小");
-                    size=0;
-                    try(InputStream in=open(uri)){
-                        byte[] buf=new byte[65536];int n;
-                        while((n=in.read(buf))!=-1){size+=n;if(size>MAX)break;}
-                    }
-                }
-                if(size<=0||size>MAX){controller.message("文件为空或超过 250 MB");return;}
-                selection=new Selection(uri,name,size);
-                deliver();
+                Selection file=new Selection(first.uri,first.name,first.size,second);
+                controller.runOnUiThread(()->{
+                    if(generation==readGeneration&&sending==null)deliver(file,previousKey);
+                });
+            }catch(IllegalArgumentException e){
+                controller.message("请选择可读取的 PPTX、PPT 或 PDF，合计不超过 250 MB");
             }catch(IOException|RuntimeException ex){controller.message("无法读取这份文件，请下载到手机后重试");}
         });
     }
-    void deliver(){
-        Selection file=selection;
-        if(file!=null&&sending==null)
-            controller.send(event("file","name",file.name,"key",file.key,"size",file.size));
+    void single(String key){
+        Selection old=selection;
+        if(sending!=null||old==null||!key.equals(old.key)||old.pdf==null)return;
+        readGeneration++;
+        deliver(new Selection(old.uri,old.name,old.size),key);
     }
-    void forget(){if(sending==null)selection=null;}
+    private void deliver(Selection file,String previousKey){
+        selection=file;
+        controller.send(event(previousKey==null?"file":"pair","name",file.name,"key",file.key,
+                "previous",previousKey,"size",file.total(),"pdf",file.pdf==null?"":file.pdf.name));
+    }
+    void forget(){readGeneration++;if(sending==null)selection=null;}
     boolean busy(){return sending!=null||downloads.get()!=0;}
     private String cookie(){return api.cookies();}
     private HttpURLConnection request(String path,String cookie,String method) throws IOException {
@@ -124,23 +154,33 @@ final class Files {
             try {
                 String path=temporary?"/api/cast/temp":"/api/decks";
                 String version=!temporary&&replaces!=null?"&replaces="+Uri.encode(replaces):"";
-                connection=request(path+"?filename="+Uri.encode(file.name)+"&size="+file.size+version,cookie,"POST");
+                if(file.pdf!=null){path+="/paired";version+="&pdf_size="+file.pdf.size;}
+                connection=request(path+"?filename="+Uri.encode(file.name)+"&size="+file.total()+version,cookie,"POST");
                 if(!operation.equals(sending))return;
                 active=connection;
                 connection.setDoOutput(true);
-                connection.setFixedLengthStreamingMode(file.size);
+                connection.setFixedLengthStreamingMode(file.total());
                 connection.setRequestProperty("Content-Type","application/octet-stream");
-                try(InputStream in=open(file.uri);OutputStream out=connection.getOutputStream()){
+                try(OutputStream out=connection.getOutputStream()){
                     byte[] buf=new byte[65536];long done=0;int n,prev=-1;
-                    while((n=in.read(buf))!=-1){
-                        if(!operation.equals(sending)||done+n>file.size)throw new IOException();
-                        out.write(buf,0,n);done+=n;
-                        int pct=(int)(100*done/file.size);
-                        if(pct!=prev){prev=pct;controller.send(event("progress","key",operation,"pct",pct));}
+                    for(Selection part=file;part!=null;part=part.pdf){
+                        long read=0;
+                        try(InputStream in=open(part.uri)){
+                            while((n=in.read(buf))!=-1){
+                                read+=n;
+                                if(!operation.equals(sending)||read>part.size)throw new IOException();
+                                out.write(buf,0,n);done+=n;
+                                int pct=(int)(100*done/file.total());
+                                if(pct!=prev){prev=pct;controller.send(event("progress","key",operation,"pct",pct));}
+                            }
+                        }
+                        if(read!=part.size)throw new IOException();
                     }
-                    if(done!=file.size)throw new IOException();
                 }
                 int status=connection.getResponseCode();
+                if(file.pdf!=null&&(status==404||status==405)){
+                    controller.send(event("failed","key",operation,"message","此站点暂不支持双文件放映，请更新服务端或改用单文件"));return;
+                }
                 JSONObject response=result(connection,status);
                 if(status==200){
                     String ident=response.getString("id");
@@ -167,7 +207,7 @@ final class Files {
         if(connection!=null)new Thread(connection::disconnect,"cancel-upload").start();
     }
     void download(String path,Uri destination){
-        if(!path.matches("/api/(gallery/[a-f0-9]+/public\\.pptx|decks/[a-f0-9]+/original|rooms/[A-Za-z0-9_-]+/export\\.pdf)"))return;
+        if(!path.matches("/api/(gallery/[a-f0-9]+/public\\.pptx|decks/[a-f0-9]+/(original|companion)|rooms/[A-Za-z0-9_-]+/export\\.pdf)"))return;
         String cookie=cookie();
         controller.message("正在保存文件");downloads.incrementAndGet();
         io.execute(()->{
@@ -188,6 +228,6 @@ final class Files {
     void close(){
         String key=sending;
         if(key!=null)cancel(key);
-        io.shutdownNow();selection=null;
+        readGeneration++;io.shutdownNow();selection=null;
     }
 }

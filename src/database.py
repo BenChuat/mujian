@@ -229,6 +229,10 @@ def init_db(*, initial_admin=None):
           family TEXT NOT NULL DEFAULT '');
         CREATE INDEX IF NOT EXISTS decks_owner_time ON decks(owner_id, created_at);
         CREATE INDEX IF NOT EXISTS decks_queued_order ON decks(created_at,id) WHERE status='queued';
+        CREATE TABLE IF NOT EXISTS deck_preferences(
+          deck_id TEXT PRIMARY KEY REFERENCES decks ON DELETE CASCADE,
+          pdf_bytes INTEGER NOT NULL DEFAULT 0, targets TEXT NOT NULL DEFAULT '[]',
+          baseline TEXT NOT NULL DEFAULT '') WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS publications(
           id TEXT PRIMARY KEY, deck_id TEXT UNIQUE NOT NULL REFERENCES decks ON DELETE CASCADE,
           title TEXT NOT NULL, state TEXT NOT NULL, pages INTEGER NOT NULL, created_at INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '');

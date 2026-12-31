@@ -711,6 +711,7 @@ function connect(initial = null) {
   s.onopen = () => {
     if (socket !== s) return;
     socketUp = true;
+    if(attempt>0)speakerPace?.load();
     attempt = 0;
     status();
     retryFailedPoster();
@@ -910,6 +911,7 @@ function resumeConnection() {
   if (!config) return;
   if (socketUp) checkPrimary();
   else connect();
+  if(!state.ended)speakerPace?.load();
 }
 window.addEventListener('online', resumeConnection);
 document.addEventListener('visibilitychange', resumeConnection);
@@ -1831,7 +1833,7 @@ function toggleTiming() {
 const textWhenChanged = (node, value) => {
   if (node && node.textContent !== value) node.textContent = value;
 };
-let lastTiming, totalBanked = 0, listedTiming, listedPage;
+let lastTiming, totalBanked = 0, listedTiming, listedPage, speakerPace;
 function updateClock() {
   if (!manifest || (display && modalName !== 'timing')) return;
   const timing = state.timing, pages = timing?.pages;
@@ -1841,6 +1843,7 @@ function updateClock() {
   }
   const running = Number.isFinite(timing?.since);
   const live = running ? Math.max(0, serverNow() - timing.since) : 0;
+  if (speakerPace) speakerPace.paint(pages,visible.indexOf(state.page),live,!timing?'待计时':running?'':'已暂停');
   const total = formatDuration(totalBanked + live);
   const pageTime = formatDuration((pages?.[state.page] || 0) + live);
   const control = !timing ? '开始' : running ? '暂停' : '继续';
@@ -2818,6 +2821,18 @@ async function startPlayer(paired = false, standby = null, submitted = null) {
   fit();
   loadEngine();
   connect(initial);
+  // Fetch after starting the transport. Display and audience never mount a
+  // pace widget, and old prepared packages may predate this optional module.
+  if (!display && $('speakerPace')) import('./pace.js').then(({Pace})=>{
+    if (state.ended) return;
+    const onlineDeck = !temporaryRoom && !config.portable;
+    const plan=remote && onlineDeck && config.pace?.length===visible.length ? config.pace : [];
+    speakerPace=new Pace({count:visible.length,indices:visible,local:plan,button:$('speakerPace'),
+      deck:presenter && onlineDeck ? config.deck_id : null,room:remote && onlineDeck ? room : null,
+      refresh:updateClock});
+    updateClock();
+    if(!remote||config.role!=='remote')speakerPace.load();
+  }).catch(()=>{});
   wake();
   const obs = new ResizeObserver(fit);
   obs.observe($('stageWrap'));

@@ -92,7 +92,7 @@ async def origin_guard(req: Request, call_next):
             and path.startswith(("/gallery/", "/api/gallery/", "/api/practice/public/"))):
         return JSONResponse({"detail":"本站未开放公共作品"},status_code=404)
     started = time.monotonic() if path.startswith(("/api/rooms", "/api/join/")) else None
-    if req.method == "POST" and path in ("/api/decks","/api/cast/temp"):
+    if req.method == "POST" and path in ("/api/decks","/api/decks/paired","/api/cast/temp","/api/cast/temp/paired"):
         response = await handle_upload(req, call_next)
     else:
         response = await call_next(req)

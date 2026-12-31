@@ -9,3 +9,14 @@
 5. B 使用另一账号。返回 A 时只恢复 A 的会话和偏好。删除 B 后重新连接 B 时应回到游客态。切换过程中应无残留视图和旧回调。
 6. 连接放映，确认未结束前不能切站。验证回到文件库保留会话、切换文稿、退出丢弃、保存记录和批注重放。
 7. 确认自建站不自动查询官方更新。手动检查前取消确认，检查不发生官网请求。用非官方测试签名验收时不得向用户发布测试包。
+
+
+### 节奏算法
+
+在 Android 源码目录用 JDK 17 执行，无需账号或 Android SDK。
+
+```sh
+classes=$(mktemp -d)
+javac -d "$classes" src/PaceModel.java test/PaceModelTest.java
+java -cp "$classes" cn.benchuat.mujian.PaceModelTest
+```

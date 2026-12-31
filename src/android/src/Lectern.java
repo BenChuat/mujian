@@ -14,6 +14,8 @@ abstract class Lectern extends Page {
     JSONArray slides;
     int index;
     Stage stage;
+    Pace pace;
+    void pacePanel(LinearLayout parent){}
     TextView name,count,perPage,script,auto,speedButton,prev,next;
     ImageView visibility;
     ScrollView scriptPane;
@@ -47,6 +49,7 @@ abstract class Lectern extends Page {
     }
     @Override boolean volume(int delta){if(total()==0)return false;turn(delta);return true;}
     void forget(){
+        if(pace!=null)pace.detach();
         haltScroll();
         if(stage!=null){stage.release();stage=null;}
     }
@@ -99,6 +102,7 @@ abstract class Lectern extends Page {
             hidden=!hidden;haltScroll();updateScript(false);
         }),42,45);
         if(!dark())line(notes);
+        pacePanel(notes);
         scriptPane=grow(notes,new ScrollView(a));scriptPane.setVerticalScrollBarEnabled(true);
         script=pad(text("",font,fg(),false),1,10,1,16);script.setTextIsSelectable(true);
         script.setLineSpacing(dp(7),1.14f);scriptPane.addView(script);

@@ -59,7 +59,7 @@ const cover=(item,source)=>source==='public'?'/gallery/'+item.id+'/cover':source
 function tile(item,source){
   const ready=item.status==='ready',pub=source==='public',temp=source==='temp';
   const image=cover(item,source),live=sameFile(item,source);
-  const subtitle=pub?item.pages+' 页 · '+(item.notes?'含讲稿':'仅正文'):`${esc(item.ext?.toUpperCase())} · ${prettySize(item.size)}${item.pages?' · '+item.pages+' 页':''}`;
+  const subtitle=pub?item.pages+' 页 · '+(item.notes?'含讲稿':'仅正文'):`${item.dual?'双文件':esc(item.ext?.toUpperCase())} · ${prettySize(item.size)}${item.pages?' · '+item.pages+' 页':''}`;
   return `<article class="file-card${live?' in-show':''}" data-source="${source}" data-key="${esc(item.id)}">
    <button class="file-main" data-do="detail" aria-label="查看文稿 · ${esc(item.title)}">
     <span class="thumb">${icon(temp?'pauseClock':pub?'gallery':'slide',25)}${ready&&image?`<img loading="lazy" alt="" src="${esc(image)}">`:''}</span>
@@ -84,7 +84,7 @@ function showDetail(item,source){
   const url='/api/gallery/'+item.id+'/public.pptx';
   modal('文稿详情',`${ready&&image?`<img class="cover-preview" alt="文稿封面" src="${esc(image)}">`:''}
     <h3 class="wrap">${esc(item.title)}</h3>
-    <p class="sub">${sourceName[source]} · ${item.pages?item.pages+' 页 · ':''}${temp?'闲置或放映结束后清理':pub?(item.notes?'含讲稿':'仅含正文'):item.created_at?dateText(item.created_at):'已完成转换'}
+    <p class="sub">${sourceName[source]} · ${item.dual?'双文件 · ':''}${item.pages?item.pages+' 页 · ':''}${temp?'闲置或放映结束后清理':pub?(item.notes?'含讲稿':'仅含正文'):item.created_at?dateText(item.created_at):'已完成转换'}
     ${ready?'':' · '+statusText[item.status]}</p>
     ${item.error?`<p class="error">${esc(item.error)}</p>`:''}
     <div class="stack">${ready?`<button class="solid" data-do="play">${icon(live?'screen':'play',18)}${live?'继续当前放映':me.current?'切换到这份文稿':'开始放映'}</button>
@@ -356,7 +356,20 @@ function pick(){
   if(native('select'))return;
   const input=document.createElement('input');
   input.type='file';input.accept='.pptx,.ppt,.pdf';
-  input.onchange=()=>{if(input.files[0])choose(input.files[0])};
+  input.multiple=true;
+  input.onchange=()=>{if(input.files.length)chooseParts([...input.files])};
+  input.click();
+}
+function chooseParts(parts){
+  if(parts.length===1)return choose(parts[0]);
+  const pptx=parts.find(p=>/\.pptx$/i.test(p.name)),pdf=parts.find(p=>/\.pdf$/i.test(p.name));
+  if(parts.length!==2||!pptx?.size||!pdf?.size)return toast('请选择一份 PPTX 和一份 PDF');
+  choose({pptx,pdf,size:pptx.size+pdf.size,name:pptx.name});
+}
+function addPart(file){
+  const input=document.createElement('input');
+  input.type='file';input.accept=/\.pptx$/i.test(file.name)?'.pdf':'.pptx';
+  input.onchange=()=>{if(input.files.length)chooseParts([file,input.files[0]])};
   input.click();
 }
 function choose(file){
@@ -365,11 +378,13 @@ function choose(file){
   if(!file.size||file.size>me.max)return toast('文件为空或超出 '+prettySize(me.max)+' 上限');
   selected=file;
   const enough=!me.user||me.user.quota-me.user.used>=file.size;
+  const pair=file.pdf ? '<p class="sub wrap">PDF 画面 · '+esc(file.pdf.name)+'<br>PPTX 讲稿 · 请确认两个文件页序相同。仅放映静态画面。</p><button class="soft wide" data-do="single">仅使用 PPTX</button>'
+    : !file.native&&/\.(pptx|pdf)$/i.test(file.name) ? '<button class="soft wide" data-do="pair">＋ 添加'+(/\.pdf$/i.test(file.name)?' PPTX 讲稿':' PDF 画面')+' · 双文件放映</button><p class="sub">PDF 保留公式和排版，PPTX 提供讲稿。</p>' : '';
   modal('如何使用这份文件？',`<div class="import-name">${icon('slide',28)}<span><b>${esc(file.name)}</b><small>${prettySize(file.size)} · 需上传到幕间转换</small></span></div>
-    <div class="stack"><button class="choice" data-do="temp">${icon('pauseClock',24)}<span><b>临时练习或放映</b><small>不占个人库，不保存记录，闲置或放映结束后清理</small></span>${icon('right',18)}</button>
+    ${pair}<div class="stack"><button class="choice" data-do="temp">${icon('pauseClock',24)}<span><b>临时练习或放映</b><small>不占个人库，不保存记录，闲置或放映结束后清理</small></span>${icon('right',18)}</button>
     <button class="choice" data-do="library" ${enough?'':'disabled'}>${icon('files',24)}<span><b>存入个人库</b><small>${enough?'保留文稿，结束时可保存逐页用时与批注':'个人容量不足，清理后可用'}</small></span>${icon('right',18)}</button></div>
     <p class="sub privacy">${icon('shield',17)} ${me.user?'现在尚未上传。关闭不会发送文件。':'登录后才会上传，每次选稿都需重新确认。'}</p>`,
-    {temp:()=>beginUpload('temp'),library:()=>beginUpload('library')});
+    {pair:()=>addPart(file),single:()=>choose(file.pptx),temp:()=>beginUpload('temp'),library:()=>beginUpload('library')});
 }
 function beginUpload(source){
   if(!me.user){const file=selected;return login(()=>choose(file))}
@@ -392,8 +407,10 @@ function beginUpload(source){
     else failedUpload(typeof data.detail==='string'?data.detail:'未能上传，请重试');
   };
   const path=source==='temp'?'/api/cast/temp':'/api/decks';
-  xhr.open('POST',path+'?filename='+encodeURIComponent(file.name)+'&size='+file.size);
-  xhr.send(file);
+  const query=new URLSearchParams({filename:file.name,size:String(file.size)});
+  if(file.pdf)query.set('pdf_size',String(file.pdf.size));
+  xhr.open('POST',path+(file.pdf?'/paired':'')+'?'+query);
+  xhr.send(file.pdf?new Blob([file.pptx,file.pdf],{type:'application/octet-stream'}):file);
 }
 function updateUpload(pct){
   if(!upload||!$('#phase'))return;

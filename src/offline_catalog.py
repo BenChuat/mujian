@@ -27,7 +27,7 @@ WINDOWS_RESERVED = getattr(ntpath, "isreserved", lambda name: PureWindowsPath(na
 # Only files used by the portable player belong in a private deck download.
 PLAYER_FILES = (
     "static/show.html", "static/player.js", "static/player.css", "static/player-ink.js",
-    "static/player-storage.js", "static/player-laser.js", "static/player-latency.js", "static/rehearsal.js", "static/player-portable.js",
+    "static/pace.js", "static/pace.css", "static/player-storage.js", "static/player-laser.js", "static/player-latency.js", "static/rehearsal.js", "static/player-portable.js",
     "static/engine-assets.json", "static/vendor/qrcode.js", "static/vendor/qrcode.LICENSE",
     "static/sw.js", "rooms.py", "database.py", "rehearsal.py",
     "offline_host/__init__.py", "offline_host/__main__.py", "offline_host/server.py", "offline_host/network.py",

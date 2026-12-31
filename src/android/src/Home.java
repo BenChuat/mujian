@@ -210,7 +210,7 @@ final class Home extends Page {
         LinearLayout hero=add(content,pad(row(),18,18,13,18));
         LinearLayout labels=grow(hero,col());
         add(labels,text("从手机选择",20,WHITE,true));gap(labels,6);
-        add(labels,text("PPTX  ·  PPT  ·  PDF",13,0xffc0dace,false));gap(labels,12);
+        add(labels,text("PPTX  ·  PPT  ·  PDF  ·  双文件",13,0xffc0dace,false));gap(labels,12);
         LinearLayout btn=add(labels,pad(row(),11,7),AUTO,AUTO);btn.setBackground(bg(LIME,13));
         add(btn,glyph(ic_plus,GREEN,16),17,17);gap(btn,4);add(btn,text("添加文稿",14,GREEN,true),AUTO,AUTO);
         add(hero,new Artwork(a),width()<355?90:116,94);

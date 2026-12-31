@@ -7,17 +7,22 @@ import sys
 import tarfile
 from tempfile import TemporaryDirectory
 
-from deploy.backup import capture
+from deploy.backup import capture, companion_sizes
 
 
 def check(stage):
     with closing(sqlite3.connect((stage/"platform.db").as_uri()+"?mode=ro",uri=True)) as db:
         if db.execute("PRAGMA quick_check").fetchone()[0]!="ok" or db.execute("PRAGMA foreign_key_check").fetchone():
             raise RuntimeError("Backup database failed its integrity check")
+        paired = companion_sizes(db)
         for key,ext,ready in db.execute("SELECT id,ext,status='ready' FROM decks"):
             folder=stage/"decks"/key
             if not (folder/("original."+ext)).is_file() or ready and not (folder/"render/manifest.json").is_file():
                 raise RuntimeError("Missing deck in snapshot")
+            if key in paired:
+                pdf = folder/"original.pdf"
+                if not pdf.is_file() or pdf.stat().st_size != paired[key]:
+                    raise RuntimeError("Missing or incomplete companion PDF in snapshot")
         for key,pages in db.execute("SELECT id,pages FROM publications"):
             if any(not (stage/"public"/key/(str(i)+".png")).is_file() for i in range(1,pages+1)):
                 raise RuntimeError("Missing public slide in snapshot")

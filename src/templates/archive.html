@@ -7,6 +7,7 @@
   <link rel="icon" href="/static/studio-icon.png" type="image/png">
   <title>{{ title }} · 幕间</title>
   <link rel="stylesheet" href="/static/archive.css">
+  {% if timing_view and recorded %}<link rel="stylesheet" href="/static/pace.css"><script type="module" src="/static/pace.js"></script>{% endif %}
   <link rel="stylesheet" href="/static/account-nav.css">
 </head>
 <body>
@@ -51,6 +52,7 @@
     {% if timing_view and not recorded %}<p class="timing-note">本场没有逐页用时记录。仍可查看各页讲稿及批注。</p>{% endif %}
     {% if slides %}
     {% if timing_view %}
+    {% if recorded %}<section class="pace-compare" data-pace-archive="{{ room }}" data-deck="{{ deck_id }}" data-count="{{ total }}" aria-label="排练对比" hidden></section>{% endif %}
     <table class="timing-list" aria-label="逐页累计用时">
       <thead><tr><th scope="col">幻灯片</th><th scope="col">累计用时</th><th scope="col">演讲稿</th></tr></thead>
       <tbody>{% for slide in slides %}

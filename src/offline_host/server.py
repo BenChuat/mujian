@@ -25,7 +25,7 @@ from .network import LocalNetwork
 
 LOCAL_DECK = "portable-deck"
 STATIC_FILES = set("""
-    player.css player.js player-ink.js player-laser.js player-storage.js player-portable.js player-latency.js rehearsal.js
+    player.css player.js player-ink.js player-laser.js player-storage.js player-portable.js player-latency.js rehearsal.js pace.js pace.css
     engine.js engine-assets.json vendor/ppt-viewer.js vendor/qrcode.js
 """.split())
 

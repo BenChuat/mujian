@@ -72,6 +72,8 @@ export async function prepare(room, config, keep, progress) {
     '/static/player-latency.js',
     '/static/player-storage.js',
     '/static/rehearsal.js',
+    '/static/pace.js',
+    '/static/pace.css',
     '/static/player.css',
   ]);
   const enginePaths = Array.isArray(engine) ? engine : engine.files;

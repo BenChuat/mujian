@@ -84,6 +84,13 @@ def link_asset(source, target, assets):
         raise ValueError("Backup requires a regular immutable asset")
 
 
+def companion_sizes(conn):
+    # Snapshots from before dual uploads have no preferences table.
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='deck_preferences'").fetchone():
+        return {}
+    return dict(conn.execute("SELECT deck_id,pdf_bytes FROM deck_preferences WHERE pdf_bytes>0"))
+
+
 def capture(data, stage, previous=None):
     assets=Assets(stage,previous)
     database = data / "platform.db"
@@ -105,11 +112,17 @@ def capture(data, stage, previous=None):
                 raise RuntimeError("SQLite backup failed its integrity check")
             (stage / "decks").mkdir()
             (stage / "public").mkdir()
+            paired = companion_sizes(saved)
             for ident, ext, status in saved.execute("SELECT id,ext,status FROM decks"):
                 if not re.fullmatch(r"[A-Za-z0-9_-]+",ident) or not re.fullmatch(r"[A-Za-z0-9]+",ext):
                     raise ValueError("Invalid backup deck identifier")
                 original = Path("decks") / ident / ("original." + ext)
                 link_asset(data / original, stage / original, assets)
+                if ident in paired:
+                    companion = original.with_name("original.pdf")
+                    link_asset(data / companion, stage / companion, assets)
+                    if (stage / companion).stat().st_size != paired[ident]:
+                        raise RuntimeError("Companion PDF size mismatch in backup")
                 if status != "ready":
                     continue
                 render = original.parent / "render"

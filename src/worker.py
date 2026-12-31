@@ -174,6 +174,13 @@ def render(db, ident, ext, *, external=False, temporary=False):
                     shutil.rmtree(JOB)
                 JOB.mkdir()
                 shutil.copyfile(directory/("original."+ext),JOB/("source."+ext))
+                if ext=="pptx" and not external:
+                    companion=directory/"original.pdf"
+                    expected = db.execute("SELECT pdf_bytes FROM deck_preferences WHERE deck_id=?", (ident,)).fetchone() if not temporary else None
+                    if expected and expected[0] and (not companion.is_file() or companion.stat().st_size!=expected[0]):
+                        raise ValueError("配套 PDF 缺失或大小有误，请重新上传双文件")
+                    if (temporary and companion.is_file()) or (expected and expected[0]):
+                        shutil.copyfile(companion,JOB/"source.pdf")
                 atomic_json(JOB/"request.json",{"ext":ext})
                 notify(WORK/".converter-wake")
             deadline = time.monotonic()+660

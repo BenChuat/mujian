@@ -1,10 +1,17 @@
-# 幕间 Android 2.1.0
+# 幕间 Android 2.2.0
 
-原生 Java 客户端。最低 Android 8.0（API 26），目标 API 36，正式包名 `cn.benchuat.mujian`，版本号 20100。由 **benchuat** 发起，来源为 [幕间官网](https://ppt.benchuat.cn:9696/)。使用条款见 [LICENSE](../../LICENSE) 和 [NOTICE](../NOTICE)。
+原生 Java 客户端。最低 Android 8.0（API 26），目标 API 36，正式包名 `cn.benchuat.mujian`，版本号 20200。由 **benchuat** 发起，来源为 [幕间官网](https://ppt.benchuat.cn:9696/)。使用条款见 [LICENSE](../../LICENSE) 和 [NOTICE](../NOTICE)。
 
 <p align="center"><img src="../../docs/images/android-servers.png" width="300" alt="Android 2.1 首次启动选择服务器"></p>
 
 [从幕间官网下载最新版 Android APK](https://ppt.benchuat.cn:9696/app)。此文档描述本版源码。官网与 App 内「我的 → 检查更新」共用同一份版本清单。
+
+## 双文件与节奏练习
+
+- 选稿可同时选择一份 PPTX 和一份 PDF，也可以先选其一再添加另一份。请从同一版 PPTX 按顺序导出完整 PDF，每页一张幻灯片。导出时可跳过所有隐藏页。两份合计上限 250 MB，画面为静态，不播放动画、音视频。
+- 在文稿详情或讲稿区设置总时长，均分、按历史计时分配或逐页调整。个人库的计划按版本保存，公共作品、示例和临时稿的计划只在本次使用。提示不会发送给接收屏。
+- 计时后点「重新练习」可以对比上一轮。保存个人稿的记录后可在回看中选择基准。对比只统计两次都计时的页，回看点任意行即可查看讲稿。
+- 旧站点未部署配套接口时仍能使用单文件。双文件需要同时更新服务端，节奏计划在同步不可用时可临时使用。
 
 ## 连接你的站点
 
@@ -77,7 +84,7 @@ python3 android/verify_device.py --test
 
 ```sh
 mkdir -p "$OUT/distribution"
-python3 -B android/publish.py "$OUT/Mujian-2.1.0.apk" "$OUT/distribution"
+python3 -B android/publish.py "$OUT/Mujian-2.2.0.apk" "$OUT/distribution"
 ```
 
 更新页面的本地部署方法见 [下载目录说明](../packages/README.md)。正式签名前请核对版本号和更新说明，保留已发布版本的对应源码。

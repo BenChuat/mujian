@@ -21,7 +21,7 @@ def verify_native(apk):
                 raise SystemExit("Missing OkHttp resource: " + resource)
         if not dexes:
             raise SystemExit("Missing DEX")
-        required = {"Controller", "Guide", "Home", "Reader", "Live", "Stage", "Updates", "Account$Profile", "Library$History", "Servers", "SiteBook", "ScanActivity", "SiteAddress"}
+        required = {"Pace", "PaceModel", "Controller", "Guide", "Home", "Reader", "Live", "Stage", "Updates", "Account$Profile", "Library$History", "Servers", "SiteBook", "ScanActivity", "SiteAddress"}
         for dex in dexes:
             code = bundle.read(dex)
             # Native 1.x cookie migration may use CookieManager only. A future

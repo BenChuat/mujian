@@ -13,8 +13,8 @@ final class Reader extends Lectern {
     private final boolean review;
     private LinearLayout waiting;
     private TextView clock,timer;
-    private long[] times;
-    private long opened,since;
+    private long[] times,previous;
+    private long opened,since,loadedAt,firstOpened;
     private boolean summary,returnToSummary,finished,timed;
     private int summaryPosition;
     private String key=Api.uid();
@@ -45,6 +45,7 @@ final class Reader extends Lectern {
     @Override String elapsed(int at){
         if(times==null)return "";
         long ms=spent(at);
+        if(ms<0&&!review&&!summary&&!returnToSummary&&at==index)ms=0;
         return "本页 "+(ms<0?(timed?"未讲":"未记录"):time(ms));
     }
     @Override void show(boolean first){if(first)load();}
@@ -65,10 +66,13 @@ final class Reader extends Lectern {
         if(!here())return;
         slides=data.optJSONArray("pages");
         if(total()==0){a.message("暂时没有可读页面");a.pop();return;}
-        title=data.optString("title");opened=data.optLong("opened");
+        title=data.optString("title");opened=firstOpened=data.optLong("opened");loadedAt=SystemClock.elapsedRealtime();
         if(review)doc=data.optString("deck");
         timed=!review||data.optBoolean("timed");
         times=new long[total()];
+        java.util.Arrays.fill(times,-1);
+        pace=new Pace(this,"library".equals(source)?doc:null,total(),this::updatePace);
+        if(!review)pace.load();
         if(review)for(int i=0;i<total();i++)times[i]=slides.optJSONObject(i).optLong("ms",-1);
         redraw();
         if("temp".equals(source))main.postDelayed(keep,300000);
@@ -86,6 +90,7 @@ final class Reader extends Lectern {
         super.background();pause();main.removeCallbacks(keep);
     }
     @Override void foreground(){
+        if(pace!=null&&!review&&!summary&&!returnToSummary&&a.sheet==null)pace.load();
         if("temp".equals(source)&&total()>0){main.removeCallbacks(keep);main.post(keep);}
     }
     @Override boolean dark(){return !summary&&total()>0&&super.dark();}
@@ -137,14 +142,24 @@ final class Reader extends Lectern {
         progress.setMax(total());progress.setProgressTintList(android.content.res.ColorStateList.valueOf(accent()));
         showPage();return root;
     }
+    @Override void pacePanel(LinearLayout parent){
+        if(!review&&!returnToSummary)pace.attach(parent,()->{pause();haltScroll();});
+    }
+    private void updatePace(){
+        if(pace!=null&&!review&&!summary&&!returnToSummary)
+            pace.paint(times,index,since>0?Math.max(0,SystemClock.elapsedRealtime()-since):0,
+                    since>0?"":sum()>0?"已暂停":"待计时");
+    }
     private void showPage(){
-        progress.setProgress(index+1);updateControls();updateScript(true);
+        progress.setProgress(index+1);updateControls();updateScript(true);updatePace();
         stage.load(preview(index,false),index,slide().optJSONArray("lines"));
         if(index+1<total())a.api.bitmap(preview(index+1,false),b->{});
     }
     @Override void go(int to){
         if(!valid(to)||to==index||summary)return;
-        accrue();index=to;a.pulse();showPage();
+        accrue();index=to;
+        if(since>0&&times[index]<0)times[index]=0;
+        a.pulse();showPage();
     }
 
     private long spent(int i){
@@ -163,12 +178,13 @@ final class Reader extends Lectern {
     private void toggle(){
         if(since>0){pause();return;}
         if(review||finished||summary)return;
+        if(times[index]<0)times[index]=0;
         since=SystemClock.elapsedRealtime();timer.setText(timerName());main.post(tick);
     }
     private final Runnable tick=new Runnable(){
         @Override public void run(){
             if(!here()||since==0||summary)return;
-            clock.setText(time(sum()));perPage.setText(elapsed(index));main.postDelayed(this,250);
+            clock.setText(time(sum()));perPage.setText(elapsed(index));updatePace();main.postDelayed(this,250);
         }
     };
     private void pause(){
@@ -176,6 +192,9 @@ final class Reader extends Lectern {
         if(since==0)return;
         accrue();since=0;
         if(timer!=null)timer.setText(timerName());
+        if(clock!=null)clock.setText(time(sum()));
+        if(perPage!=null)perPage.setText(elapsed(index));
+        updatePace();
     }
     private void finish(){
         pause();haltScroll();
@@ -197,16 +216,24 @@ final class Reader extends Lectern {
     }
     private void restart(){
         if(saving)return;
-        times=new long[total()];key=Api.uid();index=0;summaryPosition=0;
-        summary=returnToSummary=finished=false;redraw();
+        previous=sum()>0?times.clone():null;pace.resetComparison();
+        times=new long[total()];java.util.Arrays.fill(times,-1);
+        opened=firstOpened+(SystemClock.elapsedRealtime()-loadedAt)/1000;
+        key=Api.uid();room=null;index=0;summaryPosition=0;
+        summary=returnToSummary=finished=false;redraw();toggle();
     }
     private void save(TextView b){
         if(review||!"library".equals(source)||finished||saving)return;
         JSONObject pages=obj();
-        try{for(int i=0;i<times.length;i++)if(times[i]>0)pages.put(Integer.toString(i),times[i]);}
+        try{for(int i=0;i<times.length;i++)if(times[i]>=0)pages.put(Integer.toString(i),times[i]);}
         catch(JSONException e){a.message("计时数据异常，请重试");return;}
         perform(b,"/api/practice/library/"+doc+"/record",obj("key",key,"opened",opened,"page",index,"pages",pages),
-            r->{finished=true;summaryPosition=0;redraw();a.message("已保存到这份文稿的记录中");});
+            r->{
+                String archive=r.optString("archive","");
+                if(archive.matches("/archive/[A-Za-z0-9_-]+[?]view=timing"))
+                    room=archive.substring(9,archive.indexOf('?'));
+                finished=true;summaryPosition=0;redraw();a.message("已保存到这份文稿的记录中");
+            });
     }
     private View summaryView(){
         LinearLayout root=col();
@@ -218,10 +245,12 @@ final class Reader extends Lectern {
         LinearLayout top=add(body,card(18));top.setBackground(bg(GREEN,23));
         add(top,limit(text(title,17,WHITE,true),2));gap(top,14);
         int visited=0;long longest=1;
-        for(long t:times){if(t>0)visited++;longest=Math.max(t,longest);}
+        for(long t:times){if(t>=0)visited++;longest=Math.max(t,longest);}
         add(top,text(timed?duration(sum()):"未记录用时",32,LIME,true));gap(top,5);
         add(top,text((timed?"已计时 "+visited+" / "+total()+" 页":"共 "+total()+" 页")+
                 (finished?"   ·   已保存":""),14,WHITE,false));
+        LinearLayout comparison=add(body,col());
+        TextView[] differences=new TextView[total()];
         if(!review){
             gap(body,14);
             if("library".equals(source)&&!finished&&sum()>0){
@@ -236,7 +265,7 @@ final class Reader extends Lectern {
                 grow(row,soft("继续练习",0,()->{if(!saving){summary=false;redraw();}}));gap(row,8);
             }
             grow(row,soft("重新练习",ic_reset,()->{
-                if(sum()>0&&!finished)confirm("重新练习","本次用时将被清空。","重新开始",false,this::restart);
+                if(sum()>0&&!finished)confirm("重新练习","将从第一页重新计时，本轮用时保留作对比，退出后清除。","重新开始",false,this::restart);
                 else restart();
             }));
             add(body,link(finished?"完成":"不保存，退出练习",this::back));
@@ -256,12 +285,17 @@ final class Reader extends Lectern {
             ProgressBar meter=add(labels,new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal),ALL,6);
             meter.setMax(1000);meter.setProgress((int)(Math.max(0,times[i])*1000/longest));
             gap(item,10);
-            add(item,text(times[i]<=0?(timed?"未讲":"未记录"):duration(times[i]),13,
-                    times[i]>0?GREEN:MUTED,true),AUTO,AUTO);
+            LinearLayout timeColumn=add(item,col(),AUTO,AUTO);
+            timeColumn.setGravity(Gravity.END);
+            add(timeColumn,text(times[i]<0?(timed?"未讲":"未记录"):duration(times[i]),13,
+                    times[i]>=0?GREEN:MUTED,true),AUTO,AUTO);
+            differences[i]=add(timeColumn,text("",12,MUTED,false),AUTO,AUTO);
+            differences[i].setVisibility(View.GONE);
             add(item,glyph(ic_right,MUTED,16),20,24);
             item.setContentDescription("第 "+(page+1)+" 页 · "+elapsed(page));
             tap(item,CLEAR,14,()->viewAt(page));
         }
+        if(timed&&sum()>0)pace.compare(comparison,differences,times,previous,room==null?"":room);
         recap.post(()->{if(recap!=null)recap.scrollTo(0,summaryPosition);});return root;
     }
 }

@@ -1,0 +1,113 @@
+/* Rehearsal desk, presenter windows and mobile web controller. */
+.pace-editor,.pace-cue,.pace-compare{
+  --pc-paper:var(--p-paper,#fffefa);--pc-ink:var(--p-ink,#19392e);--pc-accent:var(--p-accent,#14533e);
+  --pc-muted:var(--p-muted,#536d60);--pc-edge:var(--p-edge,#d8e4d9);--pc-tint:var(--p-pale,#eaf3e8);
+  --pc-alert:var(--p-alert,#a33d25);--pc-warn:#83570c;--pc-hot:#fbece5;--pc-warm:#fff3d6;
+  font-variant-numeric:tabular-nums;
+}
+.pace-editor.pace-dark,html.dark .pace-cue,[data-theme=dark] .pace-cue,#practice.pr-night .pace-cue{
+  --pc-paper:#18342b;--pc-ink:#eef5ed;--pc-muted:#b6cabd;--pc-accent:#c3eb9b;--pc-edge:#34584c;
+  --pc-tint:#24473b;--pc-alert:#ffbea8;--pc-warn:#ffd795;--pc-hot:#552d24;--pc-warm:#4a3c24;color-scheme:dark;
+}
+#practice button.pace-cue,button.pace-cue{
+  position:relative;display:flex;align-items:center;justify-content:space-between;container:pace-band / inline-size;
+  flex:none;width:100%;min-width:0;min-height:36px;padding:7px 12px;gap:3px;
+  color:var(--pc-accent);background:var(--pc-tint);font-size:clamp(11px,3.15vw,13px);font-weight:610;
+  overflow:hidden;border:0;border-radius:10px;line-height:1.35;white-space:nowrap;box-shadow:none;cursor:pointer;
+  transition:background-color .3s,color .3s;
+}
+#practice button.pace-cue{margin:8px var(--inset) 0;width:calc(100% - 2 * var(--inset))}
+#practice .pace-cue[data-pace=near],.pace-cue[data-pace=near]{color:var(--pc-warn);background:var(--pc-warm)}
+#practice .pace-cue[data-pace=over],.pace-cue[data-pace=over]{color:var(--pc-alert);background:var(--pc-hot)}
+#practice button.pace-cue[data-pace=off],button.pace-cue[data-pace=off]{justify-content:center;gap:6px;min-height:32px;font-size:13px}
+button.pace-cue[data-pace=off]::before{content:"";width:13px;height:13px;display:block;border-radius:50%;border:1.5px solid currentColor;background:conic-gradient(transparent 72%, currentColor 72%);box-shadow:inset 0 0 0 2px var(--pc-tint)}
+button.pace-cue span:empty{display:none}
+button.pace-cue i{position:absolute;left:0;bottom:0;height:3px;border-radius:4px;background:currentColor;transition:width .28s ease}
+button.pace-cue[hidden],.pace-editor [hidden],.pace-compare[hidden]{display:none!important}
+@container(max-width:330px){#practice button.pace-cue{font-size:11px;padding-inline:6px}}
+@container pace-band (max-width:295px){button.pace-cue span{font-size:11px}}
+@container pace-band (max-width:250px){button.pace-cue span:nth-of-type(2){display:none}}
+@container pace-band (max-width:170px){button.pace-cue span:nth-of-type(3){display:none}}
+@media(max-width:360px){button.pace-cue{padding-inline:6px;font-size:11px}}
+@media(max-height:470px){#practice button.pace-cue,button.pace-cue{margin-top:2px;min-height:30px;padding-block:4px}}
+
+dialog.pace-editor{
+  position:fixed;inset:0;width:min(460px,94vw);max-width:none;max-height:min(92dvh,760px);margin:auto;
+  border-radius:24px;border:1px solid var(--pc-edge);padding:0;background:var(--pc-paper);color:var(--pc-ink);
+  box-shadow:0 24px 98px #09231e42;font:15px/1.5 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;
+  overflow:hidden;
+}
+dialog.pace-editor::backdrop{background:#071d19a1;backdrop-filter:blur(4px)}
+dialog.pace-editor *{box-sizing:border-box}
+dialog.pace-editor form{display:flex;flex-direction:column;gap:0;max-height:inherit;padding:0;margin:0;min-height:0}
+dialog.pace-editor header,dialog.pace-editor footer{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;
+  padding:16px 22px;min-height:0;height:auto;position:static;box-shadow:none;border:0;color:var(--pc-ink);
+}
+dialog.pace-editor header{padding-bottom:6px}
+dialog.pace-editor footer{border-top:1px solid var(--pc-edge);padding-bottom:max(env(safe-area-inset-bottom),15px)}
+dialog.pace-editor h2{margin:0;font-size:21px;line-height:1.3;letter-spacing:-.03em}
+dialog.pace-editor p{font-size:13px;line-height:1.6;color:var(--pc-muted);margin:0}
+dialog.pace-editor .pace-help{margin-top:13px}
+dialog.pace-editor .pace-form{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 22px 17px}
+dialog.pace-editor button,.pace-choose button,.pace-choose select,dialog.pace-editor :is(input,select){
+  padding:8px 12px;min-height:42px;height:auto;border-radius:11px;min-width:0;color:var(--pc-ink);
+  background:var(--pc-paper);border:1px solid var(--pc-edge);font:inherit;font-size:14px;font-weight:570;
+  box-shadow:none;cursor:pointer;transition:background-color .18s;
+}
+dialog.pace-editor button:hover,.pace-choose button:hover{background:var(--pc-tint)}
+dialog.pace-editor :is(button,input,select):focus-visible,.pace-choose :focus-visible{outline:2px solid #69a88b;outline-offset:2px}
+dialog.pace-editor [data-close]{border:0;min-width:42px;font-size:23px;line-height:1;color:var(--pc-muted);margin-right:-10px}
+dialog.pace-editor button[type=submit]{background:var(--pc-accent);color:var(--pc-paper);padding-inline:22px;margin-left:auto}
+.pace-editor .pace-total,.pace-editor .pace-total label,.pace-editor .pace-source,.pace-editor .pace-presets{display:flex;align-items:center;gap:8px}
+.pace-editor .pace-total{margin:15px 0;padding:13px 12px;justify-content:center;border-radius:15px;background:var(--pc-tint)}
+.pace-editor .pace-total label{font-size:14px;font-weight:580;color:var(--pc-accent);line-height:1.5;white-space:nowrap;margin:0}
+dialog.pace-editor input{font-size:16px;cursor:text;text-align:center;width:78px;appearance:textfield;font-variant-numeric:tabular-nums}
+dialog.pace-editor input::-webkit-inner-spin-button{appearance:none}
+dialog.pace-editor .pace-total input{padding:5px 2px;font-size:24px;font-weight:690;color:var(--pc-accent);letter-spacing:-.05em}
+dialog.pace-editor .pace-presets button{flex:1;white-space:nowrap;padding-inline:3px;font-size:13px}
+dialog.pace-editor .pace-source{margin:16px 0;font-size:14px}
+dialog.pace-editor .pace-source span{flex:none}
+dialog.pace-editor .pace-source select{flex:1;text-overflow:ellipsis}
+dialog.pace-editor details{border:1px solid var(--pc-edge);border-radius:13px;font-size:14px;overflow:hidden}
+dialog.pace-editor summary{padding:12px 14px;cursor:pointer;font-weight:600}
+dialog.pace-editor summary small{color:var(--pc-muted);float:right;font-weight:480;font-size:12px}
+dialog.pace-editor .pace-page-fields{max-height:34dvh;overflow:auto;overscroll-behavior:contain}
+dialog.pace-editor .pace-page-fields label{
+  display:flex;align-items:center;gap:8px;padding:6px 14px;margin:0;border-top:1px solid var(--pc-edge);font-weight:500;
+}
+dialog.pace-editor .pace-page-fields input{margin-left:auto;width:100px}
+dialog.pace-editor .pace-error:not(:empty){padding:0 22px 10px;color:var(--pc-alert)}
+@media(max-width:480px){
+  dialog.pace-editor{margin:auto 0 0;width:100%;border-radius:21px 21px 0 0}
+  dialog.pace-editor :is(header,footer),dialog.pace-editor .pace-form{padding-inline:16px}
+  dialog.pace-editor .pace-total input{width:68px}
+}
+@media(max-height:480px){
+  dialog.pace-editor :is(header,footer){padding-block:5px}
+  dialog.pace-editor .pace-page-fields{max-height:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes pace-appear{from{opacity:0;transform:translateY(12px) scale(.985)}}
+  dialog.pace-editor[open]{animation:pace-appear .21s cubic-bezier(.2,.7,.3,1)}
+}
+@media(prefers-reduced-motion:reduce){button.pace-cue i{transition:none}}
+
+.pace-compare{margin:0 0 18px;padding:15px 19px;border-radius:15px;border:1px solid var(--pc-edge);background:var(--pc-paper)}
+.pace-choose,.pace-choose label{display:flex;align-items:center;gap:10px;color:var(--pc-muted);font-size:14px}
+.pace-choose{flex-wrap:wrap}
+.pace-choose label{flex:1 1 245px;min-width:0;white-space:nowrap}
+.pace-choose select{flex:1;max-width:350px;text-overflow:ellipsis}
+.pace-choose button{margin-left:auto;color:var(--pc-accent);background:var(--pc-tint);white-space:nowrap}
+.pace-choose strong{color:var(--pc-accent);font-size:14px}
+.pace-compare p,#practice .pace-compare p{font-size:13px;font-weight:610;color:var(--pc-accent);margin:7px 0 0}
+.pace-compare p[data-sign="1"],#practice .pace-compare p[data-sign="1"]{color:var(--pc-alert)}
+#practice .pace-compare{flex:none;margin:0 0 5px;padding:0;border:0}
+#practice .pace-choose select{max-width:100%;min-height:36px;padding-block:4px;font-size:13px}
+.pace-diff,#practice .pace-diff{display:block;white-space:nowrap;font-size:12px;font-weight:550;color:var(--p-muted,#637368);margin-top:3px}
+.pace-diff[data-sign="1"],#practice .pace-diff[data-sign="1"]{color:var(--p-alert,#a23c26)}
+.pace-diff[data-sign="-1"],#practice .pace-diff[data-sign="-1"]{color:var(--p-accent,#1c6646)}
+#practice .pr-duration{text-align:right}
+@media(max-height:480px){#practice .pace-compare{display:flex;align-items:center;gap:8px}
+#practice .pace-choose{min-width:0;flex:1}
+#practice .pace-compare p{font-size:12px;max-width:45%;margin:0}}

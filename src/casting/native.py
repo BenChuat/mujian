@@ -29,6 +29,7 @@ def detail(request: Request, ident: str):
     with db() as conn:
         conn.execute("BEGIN")
         deck = catalog.owner_deck(conn, user, ident)
+        paired = conn.execute("SELECT pdf_bytes FROM deck_preferences WHERE deck_id=? AND pdf_bytes>0",(ident,)).fetchone()
         publication = conn.execute("""SELECT state,reason,
             EXISTS(SELECT 1 FROM publication_notes WHERE publication_id=p.id) AS notes
             FROM publications p WHERE deck_id=?""", (ident,)).fetchone()
@@ -36,6 +37,8 @@ def detail(request: Request, ident: str):
             WHERE owner_id=? AND coalesce(nullif(family,''),id)=?
             ORDER BY created_at DESC,rowid DESC""", (user["id"], deck["family"] or ident)).fetchall()
     data = {key: deck[key] for key in ("id","title","ext","size","status","error","created_at")}
+    if paired:
+        data.update(dual=True,pdf_bytes=paired[0])
     if deck["status"] == "ready":
         slides = catalog.read_manifest(ident)["slides"]
         data.update(pages=sum(not s.get("hidden") for s in slides),

@@ -32,6 +32,19 @@ unset PPT_TIMING_OWNERS PPT_TIMING_LARGE PPT_TIMING_REUSE_STALL_MS
 
 第一轮等十个房间全部成功配对后计时，每个房间真切换八次页面。第二轮仍等待原来的十个房间完成配对，然后在五个新建房间的请求进行期间发令，测量其他房间持久化操作对播放的影响。每轮指定一个新的 `--sequence`。报告分别给出各房间第一条、后续指令的中位数与 p95，单位为毫秒。
 
+## 双文件、节奏与排练对比
+
+- 用 `node tests/diagnostics/pace_math.mjs` 检查 1 至 600 页的分配、跳页、回看和计时阈值。Android 等价测试见 `android/test/README.md`。
+- 在空白测试目录准备四个合成文件。生成时使用带 Pillow 和 python-pptx 的开发环境。运行时无需给服务器另装 python-pptx。
+- 在隔离转换器里挂载这四个文件，设置 `PAIR_FIXTURE` 为目录路径，以项目根目录为 `PYTHONPATH` 执行 `python tests/diagnostics/paired_pages.py`。按像素检查完整 PDF 和跳过隐藏页的 PDF，并拒绝页数不符的文稿。
+- 使用下方单机练习的测试实例，启动独立的转换进程 `python worker.py convert` 和队列进程 `python worker.py queue`。两者共享空白的 `WORK_DIR`，队列和测试网站共享测试用的 `DATA_DIR`。转换器禁止联网。设置 `PAIR_FIXTURE` 后执行 `python tests/diagnostics/pace_browser.py`，验证真实上传、跨次对比、讲稿跳转、演讲者视图及配对断线重连。
+- 用上方的独立十用户延迟测试，加上 `--independent --config --bootstrap --timer --pace`，验证每场的目标只随该场遥控器授权配置下发。
+
+```sh
+export PAIR_FIXTURE="$(mktemp -d)"
+PYTHONPATH=tests/diagnostics python -c 'import os, pathlib, paired_pages; paired_pages.fixture(pathlib.Path(os.environ["PAIR_FIXTURE"]))'
+```
+
 ## 单机练习
 
 使用两个终端，在同一台机器的项目根目录操作。服务端只使用新建的临时目录。不要指向正式数据。可选的 `PRACTICE_SLIDES` 目录可提供 1 到 7 编号的 PNG 及同名 WebP 缩略图，否则脚本会生成纯色测试页。

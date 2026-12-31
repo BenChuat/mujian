@@ -473,8 +473,10 @@ function markLibraryChanged() {
 }
 if (upload) {
   const fileInput = upload.elements.file;
-  const zone = find('.dropzone',upload);
-  const name = find('[data-filename]',upload);
+  const zones = all('.dropzone',upload);
+  const pairButton = find('[data-pair]',upload), singleButton = find('[data-single]',upload);
+  const companion = upload.elements.companion;
+  let paired = false, primary = null, pdf = null;
   const progress = find('progress',upload);
   const submit = find('button.primary',upload);
   const dialog = upload.closest('dialog');
@@ -576,62 +578,104 @@ if (upload) {
   function finishTransfer(accepted = false) {
     transfer = null;
     busy(submit,accepted);
-    fileInput.disabled = accepted;
+    lockFiles(accepted);
     progress.hidden = true;
   }
-  function showFile() {
-    const selected = fileInput.files[0];
-    name.textContent = selected?.name || '选择或拖入文件';
-    const detail = find('[data-file-details]',zone);
-    zone.classList.toggle('has-file',Boolean(selected));
-    if (detail) {
-      detail.hidden = !selected;
-      detail.textContent = selected ? (selected.size < 1000000
-        ? Math.ceil(selected.size/1000) + ' KB' : (selected.size/1000000).toFixed(1) + ' MB') + ' · 点击更换文件' : '';
-    }
+  function lockFiles(state) {
+    for (const control of [fileInput,companion,pairButton,singleButton]) control.disabled = state;
+  }
+  function showFiles() {
+    pairButton.setAttribute('aria-pressed',String(paired));
+    singleButton.setAttribute('aria-pressed',String(!paired));
+    find('[data-pair-hint]',upload).hidden = !paired;
+    const singleHint = find('[data-single-hint]',upload);
+    if (singleHint) singleHint.hidden=paired;
+    upload.classList.toggle('dual',paired);
+    zones[1].hidden = !paired;
+    fileInput.accept = paired ? '.pptx,.pdf' : '.pptx,.ppt,.pdf';
+    fileInput.setAttribute('aria-label',paired?'选择 PPTX 讲稿':'选择演示文件');
+    zones.forEach((zone,i) => {
+      const selected = i ? pdf : primary;
+      const label = !paired ? '选择或拖入文件' : i ? 'PDF 画面' : 'PPTX 讲稿';
+      find('[data-filename]',zone).textContent = selected?.name || label;
+      const detail = find('[data-file-details]',zone);
+      zone.classList.toggle('has-file',Boolean(selected));
+      detail.hidden = !selected && !paired;
+      detail.textContent = selected ? (paired ? label+' · ' : '') +
+        (selected.size < 1000000 ? Math.ceil(selected.size/1000) + ' KB' : (selected.size/1000000).toFixed(1) + ' MB') +
+        (paired ? '' : ' · 点击更换文件') : '点击选择或拖入';
+    });
     message('',upload);
   }
-  fileInput.addEventListener('change',showFile);
-  zone.addEventListener('dragover',event => {
-    event.preventDefault();
-    if (!transfer) zone.classList.add('dragging');
-  });
-  zone.addEventListener('dragleave',()=>zone.classList.remove('dragging'));
-  zone.addEventListener('drop',event => {
-    event.preventDefault();
-    zone.classList.remove('dragging');
-    if (transfer) return;
-    if (event.dataTransfer.files.length !== 1) { message('每次请选择一个文件。',upload,true); return; }
-    fileInput.files = event.dataTransfer.files;
-    showFile();
+  function selectFiles(list,index) {
+    if (transfer || !list.length) return;
+    const files = [...list];
+    const note = files.find(f=>/\.pptx$/i.test(f.name));
+    const image = files.find(f=>/\.pdf$/i.test(f.name));
+    if (files.length === 2 && note && image) {
+      primary=note; pdf=image; paired=true;
+    } else if (files.length !== 1 || (paired && !note && !image)) {
+      message('双文件需要一份 PPTX 和一份 PDF。',upload,true); return;
+    } else if (paired && image) pdf=image;
+    else if (paired && index===1) { message('请在这里选择 PDF 画面。',upload,true); return; }
+    else primary=files[0];
+    showFiles();
+  }
+  pairButton.onclick = () => {
+    if (paired) return;
+    if (/\.pdf$/i.test(primary?.name)) { pdf=primary; primary=null; }
+    if (!/\.pptx$/i.test(primary?.name)) primary=null;
+    paired=true; showFiles();
+  };
+  singleButton.onclick = () => {
+    if (!primary) primary=pdf;
+    pdf=null; paired=false; showFiles();
+  };
+  zones.forEach((zone,index)=>{
+    const input = find('input',zone);
+    input.onchange = () => {selectFiles(input.files,index); input.value='';};
+    zone.addEventListener('dragover',event => {
+      event.preventDefault();
+      if (!transfer) zone.classList.add('dragging');
+    });
+    zone.addEventListener('dragleave',()=>zone.classList.remove('dragging'));
+    zone.addEventListener('drop',event => {
+      event.preventDefault(); zone.classList.remove('dragging');
+      selectFiles(event.dataTransfer.files,index);
+    });
   });
   dialog.addEventListener('close',() => {
     if (transfer) transfer.abort();
     finishTransfer();
     upload.reset();
     progress.hidden = true;
-    showFile();
+    paired=false; primary=pdf=null; showFiles();
   });
   upload.addEventListener('submit',async event => {
     event.preventDefault();
     if (transfer || submit.disabled) return;
-    const file = fileInput.files[0];
+    const file = primary;
+    if (paired && (!file?.size || !/\.pptx$/i.test(file.name) || !pdf?.size || file.size+pdf.size>250000000)) {
+      message('请选择同一份稿件的 PPTX 和 PDF，两份合计不超过 250 MB。',upload,true); return;
+    }
     if (!file?.size || file.size > 250000000 || !/\.(pptx?|pdf)$/i.test(file.name)) {
       message('请选择不超过 250 MB 的 PPTX、PPT 或 PDF。',upload,true);
       return;
     }
-    const query = new URLSearchParams({filename:file.name,size:String(file.size)});
+    const payload = paired ? new Blob([file,pdf],{type:'application/octet-stream'}) : file;
+    const query = new URLSearchParams({filename:file.name,size:String(payload.size)});
+    if (paired) query.set('pdf_size',String(pdf.size));
     if (upload.dataset.replaces) query.set('replaces',upload.dataset.replaces);
     const attempt = transfer = new AbortController();
     busy(submit,true);
-    fileInput.disabled = true;
+    lockFiles(true);
     message('正在连接上传服务…',upload);
     const ready = await readyToUpload(attempt.signal);
     if (attempt !== transfer || attempt.signal.aborted) return;
     if (!ready) { finishTransfer(); return; }
     const xhr = new XMLHttpRequest();
     let accepted = false;
-    xhr.open('POST','/api/decks?'+query);
+    xhr.open('POST',(paired?'/api/decks/paired?':'/api/decks?')+query);
     xhr.setRequestHeader('Accept','application/json');
     attempt.signal.addEventListener('abort',() => xhr.abort(),{once:true});
     progress.hidden = false;
@@ -669,7 +713,7 @@ if (upload) {
       if (attempt === transfer) finishTransfer(accepted);
     };
     watchTransfer();
-    xhr.send(file);
+    xhr.send(payload);
   });
   window.addEventListener('pageshow',event => {
     if (event.persisted && !transfer && submit.disabled) dialog.close();

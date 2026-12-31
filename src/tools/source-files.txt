@@ -123,6 +123,8 @@ src/android/src/Home.java
 src/android/src/Lectern.java
 src/android/src/Library.java
 src/android/src/Live.java
+src/android/src/Pace.java
+src/android/src/PaceModel.java
 src/android/src/Reader.java
 src/android/src/ScanActivity.java
 src/android/src/Servers.java
@@ -132,6 +134,7 @@ src/android/src/Stage.java
 src/android/src/Ui.java
 src/android/src/Updates.java
 src/android/test-address.sh
+src/android/test/PaceModelTest.java
 src/android/test/README.md
 src/android/test/SiteAddressTest.java
 src/android/verify_device.py
@@ -150,6 +153,7 @@ src/bridge/web.py
 src/casting/__init__.py
 src/casting/live.py
 src/casting/native.py
+src/casting/pace.py
 src/casting/practice.py
 src/casting/store.py
 src/catalog.py
@@ -274,6 +278,8 @@ src/static/maps/province/yunnan.json
 src/static/maps/province/zhejiang.json
 src/static/maps/world.json
 src/static/offline-library.js
+src/static/pace.css
+src/static/pace.js
 src/static/player-ink.js
 src/static/player-laser.js
 src/static/player-latency.js
@@ -337,7 +343,10 @@ src/tests/diagnostics/network_burst.py
 src/tests/diagnostics/network_report_browser.py
 src/tests/diagnostics/offline_discard.py
 src/tests/diagnostics/overview_browser.py
+src/tests/diagnostics/pace_browser.py
+src/tests/diagnostics/pace_math.mjs
 src/tests/diagnostics/paired_bootstrap_browser.py
+src/tests/diagnostics/paired_pages.py
 src/tests/diagnostics/pdf_render.py
 src/tests/diagnostics/player_tools_browser.py
 src/tests/diagnostics/portable_browser.py
@@ -368,6 +377,7 @@ src/tests/test_integrations.py
 src/tests/test_intro.py
 src/tests/test_library_review.py
 src/tests/test_login_codes.py
+src/tests/test_paired_pace.py
 src/tests/test_portable_archive.py
 src/tests/test_portable_host.py
 src/tests/test_profiles.py

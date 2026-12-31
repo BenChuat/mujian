@@ -1,6 +1,7 @@
 import {$,$$,app,sheet,icon,esc,button,toast,api,report,native,modal,dismiss,confirmAction,on,clamp,prefs,set,setTheme,pageSrc} from './cast-base.js';
 import {Room} from './cast-room.js';
 import {stageHTML,toolsHTML} from './cast-board.js';
+import {Pace} from './pace.js';
 import {formatDuration} from './rehearsal.js';
 
 const label=card=>card.pending?'等待你确认':!card.screen?'等待屏幕接入':!card.connected?'等待屏幕重连':card.black?'画面已隐藏':card.away?'屏幕在后台':card.painted==null?'屏幕加载中':'已显示第 '+(card.painted+1)+' 页';
@@ -58,6 +59,7 @@ export function present(me,callbacks){
     ${button('settings','settings','放映设置')}</div>
     <div class="paper">
       <div class="previews"><button data-do="here"><img alt="当前页"><span>当前页</span></button><button data-do="ahead"><img alt="下一页"><span>下一页</span></button></div>
+      <button id="cast-pace" type="button" hidden></button>
       <div class="notes-text" tabindex="0"></div>
     </div>
     <div class="synchronous">${stageHTML}${toolsHTML}</div>
@@ -65,6 +67,7 @@ export function present(me,callbacks){
     <div class="thumb-controls"><button class="back" data-do="prev">${icon('left',23)}上一页</button><button data-do="next" class="advance">下一页 ${icon('arrow',26)}</button></div>
    </div></div><section class="invite" hidden></section>`;
   const root=$('.presenter'),invite=$('.invite');
+  const pace=new Pace({count:card.count,deck:card.source==='library'?card.doc:null,button:$('#cast-pace'),refresh:timer});
   const manage=(action,opts={})=>api('/api/cast/'+ident+'/control',{action,...opts});
   function copied(link){
     if(done||!link)return;
@@ -90,6 +93,7 @@ export function present(me,callbacks){
   function timer(){
     if(done)return;
     const total=Object.values(clock?.pages||{}).reduce((sum,v)=>sum+v,0)+clientClock();
+    pace.paint(clock?.pages,Math.max(shown,0),clientClock(),!clock?'待计时':clock.since==null?'已暂停':'');
     $('.clock b').textContent=!clock?'开始计时':formatDuration(total);
     $('.clock').classList.toggle('running',clock?.since!=null);
     $('.clock').classList.toggle('paused',!!clock&&clock.since==null);
@@ -125,9 +129,14 @@ export function present(me,callbacks){
     if(!manual)mode=tall.matches&&room?.pages.some(s=>s.notes?.trim())?'notes':'sync';
     style();
   }
+  function reloadPlan(){
+    if(!done&&!document.hidden)pace.load();
+  }
   function exit(info){
     if(done)return;
     done=true;
+    pace.close();
+    document.removeEventListener("visibilitychange",reloadPlan);
     watchSheet.disconnect();
     tall.removeEventListener('change',orientation);
     room.stop();
@@ -143,6 +152,7 @@ export function present(me,callbacks){
     const ready=room.online&&card.connected&&!card.pending&&(card.painted!=null||card.black);
     if(ready&&!active){active=true;cardVisible=false;dismiss()}
     if(!card.screen&&was.screen){active=false;cardVisible=true}
+    if(!connected&&room.online)reloadPlan();
     connected=room.online;
     const message=connected?label(card):'正在重连';
     if($('.peer-state span').textContent!==message)$('.peer-state span').textContent=message;
@@ -296,7 +306,7 @@ export function present(me,callbacks){
     });
   }
   async function back(){
-    if(finishing||done)return;
+    if(finishing||done||pace.close())return;
     if(cardVisible&&active){cardVisible=false;paintCard();return}
     if(card.paired){exit({home:true});return}
     // Revocation is conditional on the server. A concurrent screen claim
@@ -340,6 +350,7 @@ export function present(me,callbacks){
     status,draw,tick:timer,exit,
     offline:()=>{connected=false;$('.peer-state span').textContent='正在重连';controls();paintCard()},
   });
-  status(card);style();
+  document.addEventListener("visibilitychange",reloadPlan);
+  status(card);style();pace.load();
   return {back,step,bindNative,copied};
 }

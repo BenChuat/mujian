@@ -46,6 +46,7 @@
               <button type="button" data-pr="hide" aria-label="隐藏讲稿" title="隐藏讲稿" aria-pressed="false">{{ symbol('eye') }}{{ symbol('hide') }}</button>
             </div>
           </header>
+          <button type="button" class="pr-pace" hidden></button>
           <div class="pr-reading" tabindex="0" aria-label="演讲稿备注">
             <div class="pr-text" dir="auto"></div>
           </div>
@@ -82,6 +83,7 @@
           <div><span>累计用时</span><strong></strong></div><div><span>已练页数</span><strong></strong></div>
         </div>
         <p class="pr-summary-hint"></p>
+        <section class="pace-compare" aria-label="排练对比" hidden></section>
         <div class="pr-list"></div>
         <div class="pr-decision" hidden>
           <div class="pr-save-error" role="alert"></div>

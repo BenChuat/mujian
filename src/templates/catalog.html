@@ -30,8 +30,16 @@
 {% macro upload_dialog(replaces='') %}
 <dialog id="upload" aria-labelledby="upload-title"><form id="upload-form" data-replaces="{{ replaces }}">
   <h2 id="upload-title">{{ '上传新版本' if replaces else '上传文件' }}</h2>
-  <p class="muted">{{ '旧版本和批注会保留，新版本公开前需要重新审核。' if replaces else '选择 PPTX、PPT 或 PDF 文件，最大 250 MB。' }}</p>
-  <label class="dropzone"><i class="upload-icon" aria-hidden="true"></i><strong data-filename>选择或拖入文件</strong><small data-file-details hidden></small><input type="file" name="file" accept=".pptx,.ppt,.pdf" required aria-label="选择演示文件"></label>
+  <p class="muted" {% if not replaces %}data-single-hint{% endif %}>{{ '旧版本和批注会保留，新版本公开前需要重新审核。' if replaces else '选择 PPTX、PPT 或 PDF 文件，最大 250 MB。' }}</p>
+  <div class="upload-modes" role="group" aria-label="放映方式">
+    <button type="button" data-single aria-pressed="true">单文件</button>
+    <button type="button" data-pair aria-pressed="false">双文件 · PDF + PPTX</button>
+  </div>
+  <p data-pair-hint hidden>用 PDF 保留公式和排版，从 PPTX 读取讲稿。请按相同顺序导出，每页一张幻灯片。画面为静态，两份合计不超过 250 MB。</p>
+  <div class="upload-parts">
+    <label class="dropzone"><i class="upload-icon" aria-hidden="true"></i><strong data-filename>选择或拖入文件</strong><small data-file-details hidden></small><input type="file" name="file" accept=".pptx,.ppt,.pdf" multiple aria-label="选择演示文件"></label>
+    <label class="dropzone" hidden><i class="upload-icon" aria-hidden="true"></i><strong data-filename>选择 PDF 画面</strong><small data-file-details hidden></small><input type="file" name="companion" accept=".pdf" aria-label="选择 PDF 画面"></label>
+  </div>
   <progress value="0" max="100" hidden aria-label="上传进度"></progress>{{ feedback() }}
   <div class="dialog-actions"><button type="button" class="secondary" data-close>取消</button><button class="primary">上传</button></div>
 </form></dialog>
@@ -110,6 +118,8 @@
   {% endif %}
   {% if view=='admin' %}<link rel="stylesheet" href="{{ static_url('admin-overview.css') }}">{% endif %}
   <link rel="stylesheet" href="{{ static_url('instance.css') }}">
+  {% if view in ['library','gallery','work','deck','guide'] %}<link rel="stylesheet" href="{{ static_url('pace.css') }}">{% endif %}
+  {% if view=='deck' %}<script type="module" src="/static/pace.js"></script>{% endif %}
   <script defer src="{{ static_url('catalog.js') }}"></script>
   {% if view=='connect' or section=='integrations' %}<link rel="stylesheet" href="{{ static_url('connect.css') }}"><script defer src="{{ static_url('connect.js') }}"></script>{% endif %}
   {% if view=='admin' and section=='users' %}
@@ -213,7 +223,7 @@
 {% if library %}<p class="notice" data-library-notice role="status" hidden></p><div data-library-results>{% endif %}
 {% if library and decks %}<section class="list-panel" aria-label="文件列表">{% for d in decks %}<article class="file-row" data-deck-id="{{ d.id }}" data-status="{{ d.status }}">
   <a class="cover" href="/decks/{{ d.id }}" tabindex="-1" aria-hidden="true"><span>{{ d.ext|upper }}</span>{% if d.status=='ready' %}{{ private_cover(d) }}{% endif %}{% if d.publication %}<em class="publication-tag">{{ states[d.publication] }}</em>{% endif %}</a>
-  <div class="file-title"><a href="/decks/{{ d.id }}" title="{{ d.title }}">{{ d.title }}</a><small><b>{{ d.ext|upper }}</b><span>{{ d.size|filesize }}</span><span>{{ d.created_at|shortdate }}</span>{% if d.publication %}<span class="inline-publication">{{ states[d.publication] }}</span>{% endif %}</small></div>
+  <div class="file-title"><a href="/decks/{{ d.id }}" title="{{ d.title }}">{{ d.title }}</a><small><b>{{ "双文件" if d.paired else d.ext|upper }}</b><span>{{ d.size|filesize }}</span><span>{{ d.created_at|shortdate }}</span>{% if d.publication %}<span class="inline-publication">{{ states[d.publication] }}</span>{% endif %}</small></div>
   <div class="file-controls">{{ badge(d.status,true) }}<div class="file-shortcuts">{% if d.status=='ready' %}{{ play_row(d) }}{% else %}<template data-when-ready>{{ private_cover(d) }}{{ play_row(d) }}</template>{% endif %}</div></div>
 </article>{% endfor %}</section>
 {% elif not library and works %}<div class="work-grid{% if works|length==1 %} single-work{% endif %}">{% for w in works %}<article class="work-tile"><a class="work-card" href="/gallery/{{ w.id }}"><div class="work-cover"><i class="empty-slides" aria-hidden="true"></i><img data-cover src="/gallery/{{ w.id }}/cover" alt="" loading="lazy" decoding="async"></div><div class="work-description"><div>{% if works|length==1 %}<span class="work-type">公开演示文稿</span>{% endif %}<h2>{{ w.title }}</h2><small>{{ w.pages }} 页 · {{ w.created_at|shortdate }} · {{ '含演讲稿' if w.has_notes else '仅正文' }}</small><span class="work-preview-link">逐页预览 <span aria-hidden="true">↗</span></span></div><i class="work-arrow" aria-hidden="true">↗</i></div></a>{{ public_actions(w) }}</article>{% endfor %}</div>
@@ -229,16 +239,18 @@
 <div class="workspace-detail">
 <div class="detail-trail"><a class="back" href="/library">‹ 文件库</a>{{ badge(deck.status,true) }}</div>
 <section class="page-head">
-  <div><h1>{{ deck.title }}</h1><p>{{ deck.ext|upper }} · {{ deck.size|filesize }}{% if slides %} · 共 {{ slides|length }} 页{% if visible|length < slides|length %}（放映 {{ visible|length }} 页）{% endif %}{% endif %} · {{ deck.created_at|localtime }}</p></div>
+  <div><h1>{{ deck.title }}</h1><p>{{ "双文件 · PDF 画面 + PPTX 讲稿" if paired else deck.ext|upper }} · {{ deck.size|filesize }}{% if slides %} · 共 {{ slides|length }} 页{% if visible|length < slides|length %}（放映 {{ visible|length }} 页）{% endif %}{% endif %} · {{ deck.created_at|localtime }}</p></div>
   <div class="action-bar">
     {% if deck.status=='ready' %}
       <button class="primary" data-room="{{ deck.id }}">开始放映</button>
       {% if visible %}{{ practice_button(deck,'library','secondary','开始练习') }}{% endif %}
+      {% if visible %}<button class="secondary" type="button" data-pace-deck="{{ deck.id }}" data-count="{{ visible|length }}">设置节奏</button>{% endif %}
       <a class="secondary" href="/history/{{ deck.id }}">放映记录</a>
     {% endif %}
     <details class="more-menu"><summary class="secondary">文件操作 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
       <div>
-        <a href="/api/decks/{{ deck.id }}/original">下载原件</a>
+        <a href="/api/decks/{{ deck.id }}/original">{{ "下载 PPTX 原稿" if paired else "下载原件" }}</a>
+        {% if paired %}<a href="/api/decks/{{ deck.id }}/companion">下载 PDF 画面</a>{% endif %}
         {% if deck.status=='ready' %}{% if instance.windows_packages() %}<a href="/api/decks/{{ deck.id }}/offline-package">下载离线放映包</a>{% endif %}
         <button data-open="record-import">导入离线记录</button>{% endif %}
         <button data-open="upload">上传新版本</button><button data-open="rename">重命名</button>

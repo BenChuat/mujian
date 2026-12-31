@@ -55,7 +55,10 @@ def list_sources(user, source, q, p):
         item = dict(row)
         if source == "library" and row["status"] == "ready":
             try:
-                slides = catalog.read_manifest(row["id"])["slides"]
+                doc = catalog.read_manifest(row["id"])
+                if doc.get("paired"):
+                    item["dual"] = True
+                slides = doc["slides"]
                 item["pages"] = sum(not slide.get("hidden") for slide in slides)
                 item["notes"] = any(s.get("notes") for s in slides if not s.get("hidden"))
             except HTTPException as exc:
@@ -198,6 +201,8 @@ def uploads(uid, ident=None):
         extend_temp(ident,uid)
     for item in items:
         item.pop("expires")
+        if item["ext"] == "pptx" and (DATA/".cast"/item["id"]/"original.pdf").is_file():
+            item["dual"] = True
     return items
 
 

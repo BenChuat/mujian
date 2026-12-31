@@ -19,6 +19,7 @@
       })();
     </script>
     <link rel="stylesheet" href="/static/player.css" />
+    <link rel="stylesheet" href="/static/pace.css" />
     <link rel="modulepreload" href="/static/player-storage.js" />
     <link rel="modulepreload" href="/static/rehearsal.js" />
     <link rel="modulepreload" href="/static/player-ink.js" />
@@ -143,6 +144,7 @@
               <button data-action="larger" aria-label="放大讲稿字号">A＋</button>
             </div>
           </div>
+          <button type="button" id="speakerPace" hidden></button>
           <div id="notes" role="region" aria-label="本页讲稿" tabindex="0"></div>
           <button id="nextPreview" data-action="nextPage" title="直接放映下一页">
             <img id="nextImage" alt="" /><span

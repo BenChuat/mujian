@@ -8,7 +8,7 @@
 | --- | --- |
 | 在 NAS 上安装 | [首次安装和升级](standalone/README.md) · [反向代理](standalone/nginx.conf.example) |
 | 了解浏览器放映和遥控 | [页面模板](templates) · [前端脚本](static) · [放映会话](rooms.py) · [手机发起放映](casting) |
-| 开发练习与转换 | [排练计时](rehearsal.py) · [转换任务](worker.py) · [渲染和导出](renderer) |
+| 开发练习与转换 | [排练计时](rehearsal.py) · [节奏计划和历史对比](casting/pace.py) · [转换任务](worker.py) · [渲染和导出](renderer) |
 | 开发客户端 | [Android 原生控制器](android/README.md) · [Windows 离线包](windows/README.md) |
 | 接入已有网站 | [SDK 与示例](sdk/README.md) · [服务端接口](bridge) |
 | 验证或发布 | [双端与网络测试](tests/diagnostics/README.md) · [发布指南](../docs/releasing.md) |

@@ -18,14 +18,14 @@ import static cn.benchuat.mujian.Api.obj;
 
 /** Single native task. No URL is ever treated as an app destination. */
 public final class Controller extends Activity {
-    private static final int DOCUMENT=21, SAVE=22, AVATAR=23, SCAN=25;
+    private static final int DOCUMENT=21, SAVE=22, AVATAR=23, SCAN=25, COMPANION=26;
     SiteBook sites;
     String tv(){return api.origin+"/tv";}
     boolean capable(String option){return sites.capable(option);}
     String loginLabel(){return capable("registration")?"登录或创建账号":"登录";}
     private final ArrayList<Page> pages=new ArrayList<>();
     private FrameLayout frame;
-    private String destination,replaces;
+    private String destination,replaces,primaryKey;
     private Consumer<Uri> avatar;
     private boolean dark,volumeConsumed,refreshing,starting;
     private int refreshId;
@@ -292,7 +292,13 @@ public final class Controller extends Activity {
         if(user()==null){login();return;}
         replaces=previous;
         picker(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES,Files.TYPES),DOCUMENT);
+                .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES,Files.TYPES)
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),DOCUMENT);
+    }
+    void companion(String key,boolean wantPdf){
+        primaryKey=key;
+        picker(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{Files.TYPES[wantPdf?2:0],Files.TYPES[3]}),COMPANION);
     }
     void portrait(Consumer<Uri> accept){
         avatar=accept;
@@ -310,32 +316,47 @@ public final class Controller extends Activity {
     private void picker(Intent intent,int request){
         try{startActivityForResult(intent,request);}
         catch(ActivityNotFoundException e){
-            avatar=null;destination=null;replaces=null;message("没有可用的文件管理器");
+            avatar=null;destination=null;replaces=null;primaryKey=null;message("没有可用的文件管理器");
         }
     }
     @Override protected void onActivityResult(int code,int result,Intent intent){
         super.onActivityResult(code,result,intent);
-        if(code==SCAN){
-            if(current() instanceof Servers&&result==RESULT_OK&&intent!=null)
-                ((Servers)current()).scanned(intent.getStringExtra("site"));
-            return;
-        }
-        if(code==Updates.SETTINGS){updates.returnedFromSettings();return;}
         Uri uri=result==RESULT_OK&&intent!=null?intent.getData():null;
+        ClipData clips=result==RESULT_OK&&intent!=null?intent.getClipData():null;
+        if(uri==null&&clips!=null&&clips.getItemCount()==1)uri=clips.getItemAt(0).getUri();
         if(uri!=null&&!"content".equals(uri.getScheme()))uri=null;
-        if(code==AVATAR){
-            if(avatar!=null&&uri!=null)avatar.accept(uri);
-            avatar=null;
-        }else if(code==DOCUMENT){
-            if(uri!=null)files.choose(uri);else replaces=null;
-        }else if(code==SAVE){
-            if(destination!=null&&uri!=null)files.download(destination,uri);
-            destination=null;
+        // Keep every activity result in this switch. Duplicate request codes must fail at compile time.
+        switch(code){
+            case SCAN:
+                if(current() instanceof Servers&&result==RESULT_OK&&intent!=null)
+                    ((Servers)current()).scanned(intent.getStringExtra("site"));
+                break;
+            case Updates.SETTINGS:
+                updates.returnedFromSettings();break;
+            case AVATAR:
+                if(avatar!=null&&uri!=null)avatar.accept(uri);
+                avatar=null;break;
+            case DOCUMENT:
+                if(clips!=null&&clips.getItemCount()>1){
+                    if(clips.getItemCount()!=2||clips.getItemAt(1).getUri()==null){
+                        message("请选择一份文稿，或同时选择一份 PPTX 和一份 PDF");replaces=null;
+                    }else files.choose(clips.getItemAt(0).getUri(),clips.getItemAt(1).getUri(),null);
+                }else if(uri!=null)files.choose(uri);
+                else replaces=null;
+                break;
+            case COMPANION:
+                if(primaryKey!=null&&uri!=null&&current() instanceof Library.Upload)files.choose(uri,null,primaryKey);
+                primaryKey=null;break;
+            case SAVE:
+                if(destination!=null&&uri!=null)files.download(destination,uri);
+                destination=null;break;
+            default:break;
         }
     }
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);if(!sites.selected())setIntent(intent);else receive(intent);}
     private void receive(Intent intent){
         if(intent==null||!Intent.ACTION_SEND.equals(intent.getAction()))return;
+        if(current() instanceof Library.Upload){message("请先完成当前文稿的上传或退出");return;}
         try{
             Uri file=intent.getParcelableExtra(Intent.EXTRA_STREAM);
             if(file==null&&intent.getClipData()!=null&&intent.getClipData().getItemCount()>0)

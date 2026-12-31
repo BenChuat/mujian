@@ -353,9 +353,23 @@ def render_page(doc, number, output, slide):
                 image.save(output / slide["thumb"], "WEBP", quality=78, method=3)
 
 
+def paired_pages(slides, count):
+    """PDF export may omit all hidden slides. Never guess any other mapping."""
+    visible = [slide for slide in slides if not slide["hidden"]]
+    if len(slides) != count:
+        if len(visible) != count:
+            raise ValueError(f"页数不一致：PDF 有 {count} 页，PPTX 共 {len(slides)} 页（可见 {len(visible)} 页）。请从同一版本按原顺序导出 PDF，每页一张幻灯片。")
+        slides = visible
+    for number, slide in enumerate(slides, 1):
+        slide.update(image=f"slides/{number}.png", steps=0, media=0, staticOnly=True, warnings=[])
+    return slides
+
+
 def convert(job, ext):
     source = job / ("source." + ext)
-    if not 0 < source.stat().st_size <= MAX_SOURCE:
+    paired = ext == "pptx" and (job / "source.pdf").is_file()
+    extra = (job / "source.pdf").stat().st_size if paired else 0
+    if not 0 < source.stat().st_size <= MAX_SOURCE - extra:
         raise ValueError("文件大小超过限制")
     output = job / "output"
     output.mkdir()
@@ -375,28 +389,34 @@ def convert(job, ext):
         slides, still = metadata(deck)
         if not any(not p["hidden"] for p in slides):
             raise ValueError("全部页面已隐藏，请保留至少一页可放映的幻灯片")
-        office_source = output / "deck.pptx"
-        safe_copy(deck, office_source, slides, False, use_previews=not still)
-        if still and any(page["_equations"] for page in slides):
-            # Still decks use the slide images for playback. Keep their approved
-            # deck eligible for deduplication and edit just the temporary input.
-            office_source = job / "equations.pptx"
-            safe_copy(output / "deck.pptx", office_source, slides, False, use_previews=True)
-        pdf = office(office_source, job / "pdf", "pdf", job)
-        if any(p["hidden"] for p in slides):
-            with open_pdf(pdf) as check:
-                missing_hidden_pages = len(check)!=len(slides)
-            if missing_hidden_pages:
-                # Older Office builds may ignore the export option. Preserve
-                # page numbering for notes and ink even on these installations.
-                safe_copy(office_source,job/"visible.pptx",slides,True)
-                pdf=office(job/"visible.pptx",job/"pdf","pdf",job)
-        dynamic = "deck.pptx"
+        if paired:
+            pdf = job / "source.pdf"
+            still = True
+        else:
+            office_source = output / "deck.pptx"
+            safe_copy(deck, office_source, slides, False, use_previews=not still)
+            if still and any(page["_equations"] for page in slides):
+                # Still decks use the slide images for playback. Keep their approved
+                # deck eligible for deduplication and edit just the temporary input.
+                office_source = job / "equations.pptx"
+                safe_copy(output / "deck.pptx", office_source, slides, False, use_previews=True)
+            pdf = office(office_source, job / "pdf", "pdf", job)
+            if any(p["hidden"] for p in slides):
+                with open_pdf(pdf) as check:
+                    missing_hidden_pages = len(check)!=len(slides)
+                if missing_hidden_pages:
+                    # Older Office builds may ignore the export option. Preserve
+                    # page numbering for notes and ink even on these installations.
+                    safe_copy(office_source,job/"visible.pptx",slides,True)
+                    pdf=office(job/"visible.pptx",job/"pdf","pdf",job)
+            dynamic = "deck.pptx"
     elif ext == "pdf":
         pdf = source
     else:
         raise ValueError("不支持的文件格式")
     with open_pdf(pdf) as doc:
+        if paired:
+            slides = paired_pages(slides, len(doc))
         if slides is not None and len(slides) != len(doc):
             raise ValueError("转换后页面与原稿不一致，请另存为 PPTX 或 PDF")
         if slides is None:
@@ -415,4 +435,6 @@ def convert(job, ext):
     manifest = {"version":1, "dynamic":dynamic, "poster_only":still, "slides":slides, "files":files,
                 "width":slides[0]["width"],"height":slides[0]["height"],
                 "total_bytes":used, "file_sizes":{name:(output/name).stat().st_size for name in files}}
+    if paired:
+        manifest["paired"] = True
     (output/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,separators=(",",":")),encoding="utf-8")

@@ -6,7 +6,7 @@
 <p align="center">
   <a href="https://ppt.benchuat.cn:9696/guide#practice-guide"><strong>免登录试讲</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://ppt.benchuat.cn:9696/app"><strong>安卓下载</strong></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="src/standalone/README.md"><strong>NAS&nbsp;部署</strong></a>
   <br>
-  <a href="https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1">全部下载</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="src/sdk/README.md">接入&nbsp;SDK</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="docs/README.en.md">English</a>
+  <a href="#下载与版本">更多下载</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="src/sdk/README.md">接入&nbsp;SDK</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="docs/README.en.md">English</a>
 </p>
 
 **幕间（Mujian）** 把手机变成 PPT 翻页器和提词器。电脑浏览器放映 PPTX、PPT 或 PDF，手机查看讲稿、预览下一页、圈画重点。两端都可以用浏览器，也可以在 Android 上使用原生客户端。
@@ -28,26 +28,35 @@
 
 **现场没有公网。** 提前从个人文件库导出[带文稿的 Windows 离线包](src/windows/README.md)。现场解压启动，手机和电脑连到可互通的局域网或热点，再扫码控制。
 
-## 哪一页讲得太久？
+## 公式按原样放，讲稿留在手上
 
-![练习模式在同一个窗口显示幻灯片、讲稿、缩略图和计时器](docs/practice/practice-desktop.png)
+遇到复杂公式或特殊字体，先从同一版 PPTX 导出 PDF，再在网页或 Android 上一起选中这两个文件。**双文件放映**用 PDF 展示画面，自动从 PPTX 读取逐页讲稿。
 
-调整讲稿字号和分屏比例，打开计时器，按自己的节奏试讲。回到同一页会累计用时。结束后点耗时最长的一页，直接回到对应讲稿。只想试一遍，也可以不保存记录。
+每张幻灯片导出为一页，隐藏页可全部保留或全部跳过。两份文件合计最多 250 MB。幕间会校验页数，请在预览时核对页序。PDF 画面为静态，不播放动画、音频和视频。
+
+## 十分钟汇报，哪一页讲得太久？
+
+![演讲者在同一屏看幻灯片和讲稿，讲稿上方显示本页剩余时间、整体节奏和总剩余时间](docs/practice/practice-desktop.png)
+
+1. **定节奏**　在讲稿上方点「设置演讲节奏」，输入 10 分钟。可以均分、按历史排练比例分配，也可以单独给重点页多留时间。
+2. **看提示**　回到某一页会累计计时。接近时限时提示条转为琥珀色，超时转红。提示只在演讲者一侧显示，观众屏保持干净。
+3. **对比排练**　再练一遍，看看哪一页比上轮多用了时间。点这页即可回到相应讲稿。也可以选同版文稿的已保存记录作参照，只比较两次都讲过的页面。
 
 <p align="center">
   <img width="23%" src="src/static/intro/files.png" alt="手机挑选演示文稿">
   <img width="23%" src="docs/android-v2/remote.png" alt="Android 演讲者视图，显示本页、下一页和自动滚动的讲稿">
-  <img width="23%" src="src/static/intro/presenter.png" alt="在手机画面上直接批注">
-  <img width="23%" src="docs/practice/practice-recap.png" alt="逐页查看用时并返回讲稿">
+  <img width="22%" src="docs/practice/practice-phone.png" alt="在安卓手机上对照画面、节奏条和讲稿练习">
+  <img width="22%" src="docs/practice/practice-recap.png" alt="逐页比较两轮练习的用时，点击回看讲稿">
 </p>
 
-> PPT 转换依赖 LibreOffice、PDFium 和服务器字体。复杂公式、动画、媒体的显示可能与 PowerPoint 有差异，正式演讲前请预览，必要时准备一份 PDF。
+个人库的节奏计划按文稿版本保存，网页和手机共用。只想试讲时可以不保存记录。公共作品、临时稿和示例的计划仅本次有效。
 
 ## 把幕间部署到自己的 NAS
 
-[下载自托管包](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip)并解压，在含 `compose.yaml` 的目录执行以下命令。使用 Git 克隆的源码时，先执行 `cd src`。需要支持 Linux 容器的 Docker Engine 25+ 和 Compose v2.24+，首次构建需要联网。
+**要使用双文件放映、排练对比和节奏计划，请部署 [main 分支源码](https://github.com/BenChuat/mujian/archive/refs/heads/main.zip)。** Beta 1 的历史自托管包不含这三项更新。解压或克隆后，在仓库根目录执行以下命令。需要支持 Linux 容器的 Docker Engine 25+ 和 Compose v2.24+，首次构建需要联网。
 
 ```sh
+cd src
 sh standalone/setup.sh
 ```
 
@@ -79,12 +88,13 @@ sh standalone/setup.sh
 
 ## 下载与版本
 
-服务端 **1.0.0-beta.1** · SDK **v1**　[版本说明](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1) · [SHA-256 校验清单](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS)
+最新功能在 **main** 分支。下方的 [Beta 1 发行说明](https://github.com/BenChuat/mujian/releases/tag/v1.0.0-beta.1)和 [SHA-256 校验清单](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/SHA256SUMS)对应首发附件。
 
 | 使用场景 | 下载 | 说明 |
 | --- | --- | --- |
 | 手机直接安装 | [最新版 Android APK](https://ppt.benchuat.cn:9696/app) | 官网下载，支持 Android 8.0 及以上 |
-| NAS 或 Linux 部署 | [自托管 ZIP](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) | 服务源码、Docker Compose 和安装向导 |
+| 最新源码与自托管 | [main 源码 ZIP](https://github.com/BenChuat/mujian/archive/refs/heads/main.zip) | 包含最新网页和 Android 源码，解压后进入 `src` 部署 |
+| 首发版部署 | [Beta 1 自托管 ZIP](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-selfhost-1.0.0-beta.1.zip) | 解压后在含 `compose.yaml` 的目录直接运行安装脚本 |
 | 开发和修改 | [Beta 1 源码](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-source-1.0.0-beta.1.zip) | Web、转换、移动端、离线端、SDK、文档和测试 |
 | 其他平台接入 | [SDK v1](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/mujian-sdk-v1.zip) | Python、浏览器助手、OpenAPI 与可运行示例 |
 | 站点提供离线导出 | [Windows x64 模板](https://github.com/BenChuat/mujian/releases/download/v1.0.0-beta.1/windows-x64.zip) | 供服务器生成个人离线包，模板本身不含文稿 |

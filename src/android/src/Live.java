@@ -16,6 +16,7 @@ final class Live extends Lectern implements Stage.Link{
     private final CastConnection channel;
     private JSONObject card,frame,timing;
     private long expires,serverNow,localNow;
+    private long[] pageTimes;
     private boolean remote,manual,sync,exited;
     private int shown=-1,tool;
     private String pen="#E14042",pairKey;
@@ -34,7 +35,10 @@ final class Live extends Lectern implements Stage.Link{
     @Override void show(boolean first){channel.resume();main.removeCallbacks(loop);main.post(loop);}
     @Override void close(){exited=true;channel.stop();super.close();}
     @Override void background(){super.background();channel.pause();main.removeCallbacks(loop);}
-    @Override void foreground(){channel.resume();main.removeCallbacks(loop);main.post(loop);}
+    @Override void foreground(){
+        channel.resume();main.removeCallbacks(loop);main.post(loop);
+        if(pace!=null&&a.sheet==null)pace.load();
+    }
     private final Runnable loop=new Runnable(){
         @Override public void run(){
             if(!here()||exited)return;
@@ -72,6 +76,18 @@ final class Live extends Lectern implements Stage.Link{
                 if(slides==null||data.optInt("page")>=total()){channel.send(obj("type","sync"));return;}
                 index=data.optInt("page");timing=data.optJSONObject("timing");
                 serverNow=data.optLong("server_ms");localNow=now();
+                if(pace==null&&total()>0){
+                    pace=new Pace(this,"library".equals(card.optString("source"))?card.optString("doc"):null,total(),this::updatePace);
+                    pace.load();
+                }
+                if(pageTimes==null||pageTimes.length!=total())pageTimes=new long[total()];
+                Arrays.fill(pageTimes,-1);
+                JSONObject durations=timing==null?null:timing.optJSONObject("pages");
+                if(durations!=null)for(Iterator<String> it=durations.keys();it.hasNext();){
+                    String key=it.next();
+                    try{int p=Integer.parseInt(key);if(p>=0&&p<pageTimes.length)pageTimes[p]=durations.optLong(key,-1);}
+                    catch(NumberFormatException ignored){}
+                }
                 if(!data.has("lines")&&frame!=null&&frame.optInt("page")==index){
                     try{data.put("lines",frame.optJSONArray("lines"));}catch(JSONException ignored){}
                 }
@@ -144,8 +160,18 @@ final class Live extends Lectern implements Stage.Link{
         return value;
     }
     @Override String elapsed(int i){return timing==null?"":"本页 "+time(clockMs(i));}
+    @Override void pacePanel(LinearLayout parent){
+        if(pace!=null)pace.attach(parent,this::haltScroll);
+    }
+    private void updatePace(){
+        if(pace!=null&&remote&&!sync&&pageTimes!=null)
+            pace.paint(pageTimes,index,timing==null||timing.isNull("since")?0:
+                    Math.max(0,serverNow+(now()-localNow)-timing.optLong("since")),
+                    timing==null?"待计时":timing.isNull("since")?"已暂停":"");
+    }
     private void tick(){
         if(remote){
+            updatePace();
             if(stamp!=null)stamp.setText(timing==null?"计时":time(clockMs(-1)));
             if(perPage!=null){perPage.setText(elapsed(index));perPage.setVisibility(timing==null?View.GONE:View.VISIBLE);}
             if(blackout!=null)blackout.setText(black()?"恢复":"隐藏");

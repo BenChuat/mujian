@@ -8,6 +8,7 @@
   <link rel="icon" href="{{ static_url('studio-icon.png') }}">
   <link rel="stylesheet" href="{{ static_url('cast-shell.css') }}">
   <link rel="stylesheet" href="{{ static_url('cast.css') }}">
+  {% if role=='host' %}<link rel="stylesheet" href="{{ static_url('pace.css') }}">{% endif %}
   {% for module in ['cast-base', 'cast-room', 'cast-board', 'player-ink', 'player-laser'] + (['cast-present', 'rehearsal'] if role=='host' else []) %}
   <link rel="modulepreload" href="/static/{{ module }}.js">
   {% endfor %}

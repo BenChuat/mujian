@@ -12,7 +12,7 @@ final class Library {
     static String meta(JSONObject d,String source){
         String pages=d.optInt("pages")>0?d.optInt("pages")+" 页":"";
         if("public".equals(source))return pages+(d.optInt("notes")>0||d.optBoolean("notes")?" · 含讲稿":" · 仅正文");
-        return d.optString("ext").toUpperCase(Locale.ROOT)+" · "+Ui.bytes(d.optLong("size"))+(pages.isEmpty()?"":" · "+pages);
+        return (d.optBoolean("dual")?"双文件":d.optString("ext").toUpperCase(Locale.ROOT))+" · "+Ui.bytes(d.optLong("size"))+(pages.isEmpty()?"":" · "+pages);
     }
     static void cover(Ui u,LinearLayout p,JSONObject item,String source,int width,int height){
         FrameLayout frame=u.add(p,new FrameLayout(u.a),width,height);
@@ -72,6 +72,7 @@ final class Library {
             cover(this,info,doc,source,ALL,Math.min(260,(width()-edge()*2-28)*9/16));gap(info,15);
             add(info,text(title,20,INK,true));gap(info,6);
             add(info,sub(meta(doc,source)));
+            if(doc.optBoolean("dual")){gap(info,4);add(info,sub("PDF 静态画面 · PPTX 演讲稿"));}
             if(personal&&doc.has("hidden")){
                 gap(info,4);add(info,sub(doc.optInt("notes")+" 页有讲稿"+(doc.optInt("hidden")>0?" · "+doc.optInt("hidden")+" 页已隐藏":"")));
             }
@@ -87,9 +88,12 @@ final class Library {
             gap(body,13);
             if(personal){
                 LinearLayout group=add(body,card(3));
+                if(ready&&doc.optInt("pages")>0)menu(group,ic_pauseclock,"演讲节奏","设置总时长，按排练比例分配或逐页调整",
+                    ()->new Pace(this,id,doc.optInt("pages"),()->{}).edit());
                 if(ready)menu(group,ic_clock,"放映与练习记录","回看每页用时、讲稿和批注",()->a.push(new History(a,id,title)));
                 menu(group,ic_pen,"重命名",null,()->prompt("文稿名称",null,title,"保存",name->modify("/rename",obj("title",name),"名称已修改")));
-                menu(group,ic_download,"下载原文件",null,()->a.save(base+"/original",title,doc.optString("ext")));
+                menu(group,ic_download,doc.optBoolean("dual")?"下载 PPTX 原稿":"下载原文件",null,()->a.save(base+"/original",title,doc.optString("ext")));
+                if(doc.optBoolean("dual"))menu(group,ic_download,"下载 PDF 画面",null,()->a.save(base+"/companion",title,"pdf"));
                 menu(group,ic_upload,"上传新版本","保留历史版本和原有记录",()->a.choose(id));
                 JSONArray versions=doc.optJSONArray("versions");
                 if(versions!=null&&versions.length()>1)
@@ -174,7 +178,7 @@ final class Library {
     }
 
     static final class Upload extends Page{
-        private final JSONObject file;
+        private JSONObject file;
         private final String replaces;
         private String op,mode;
         private LinearLayout progress;
@@ -186,7 +190,12 @@ final class Library {
         @Override View build(){
             LinearLayout p=pad(col(),narrow(),22,narrow(),28);
             LinearLayout info=add(p,card(18));add(info,text(file.optString("name"),19,INK,true));
-            gap(info,7);add(info,sub(bytes(file.optLong("size"))));gap(p,22);
+            boolean dual=!file.optString("pdf").isEmpty();
+            if(dual){
+                gap(info,6);add(info,sub("PPTX 讲稿"));gap(info,13);
+                add(info,text(file.optString("pdf"),17,INK,true));gap(info,6);add(info,sub("PDF 画面"));
+            }
+            gap(info,7);add(info,sub((dual?"合计 ":"")+bytes(file.optLong("size"))));gap(p,18);
             progress=add(p,col());draw();
             return page("添加文稿",p);
         }
@@ -198,6 +207,18 @@ final class Library {
                 bar.setProgress(done);gap(progress,15);
                 add(progress,sub("上传期间请保持应用在前台。完成后，文稿会自动转换。"));
                 gap(progress,14);add(progress,soft("取消上传",ic_close,this::back));return;
+            }
+            String name=file.optString("name").toLowerCase(Locale.ROOT),key=file.optString("key");
+            if(name.endsWith(".pptx")||name.endsWith(".pdf")){
+                boolean dual=!file.optString("pdf").isEmpty(), wantPdf=name.endsWith(".pptx");
+                LinearLayout pair=add(progress,card(13));
+                add(pair,text("双文件放映",16,GREEN,true));gap(pair,5);
+                add(pair,sub(dual?"请核对两份文件的页序。将使用 PDF 静态画面和 PPTX 讲稿。":
+                    "保留公式与排版。PDF 提供静态画面，PPTX 提供讲稿，两份合计不超过 250 MB。"));
+                gap(pair,9);
+                if(dual)add(pair,soft("移除 PDF，改用单文件",ic_close,()->a.files.single(key)));
+                else add(pair,soft(wantPdf?"添加 PDF 画面":"添加 PPTX 讲稿",ic_plus,()->a.companion(key,wantPdf)));
+                gap(progress,18);
             }
             add(progress,text(replaces==null?"选择存放方式":"添加到当前文稿",19,INK,true));gap(progress,12);
             if(replaces==null){
@@ -213,6 +234,9 @@ final class Library {
             a.files.upload(file.optString("key"),target,op,replaces);
         }
         void event(JSONObject value){
+            if("pair".equals(value.optString("type"))&&op==null&&file.optString("key").equals(value.optString("previous"))){
+                file=value;redraw();return;
+            }
             if(op==null||!op.equals(value.optString("key")))return;
             switch(value.optString("type")){
                 case "progress":
@@ -224,7 +248,7 @@ final class Library {
                     op=null;
                     String id=value.optString("id"),name=file.optString("name");
                     JSONObject doc=obj("id",id,"title",name,"status","queued","size",file.optLong("size"),
-                            "ext",name.substring(name.lastIndexOf('.')+1));
+                            "ext",name.substring(name.lastIndexOf('.')+1),"dual",!file.optString("pdf").isEmpty());
                     a.reset(0);a.push(new Detail(a,doc,mode));a.message("上传完成");break;
             }
         }
